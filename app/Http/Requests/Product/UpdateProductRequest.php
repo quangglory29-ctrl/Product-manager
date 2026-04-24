@@ -2,28 +2,33 @@
 
 namespace App\Http\Requests\Product;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateProductRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
+        $product = $this->route('product');
+
         return [
-            //
+            'name' => ['required', 'string', 'max:255'],
+            'code' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('products', 'code')->ignore($product?->id),
+            ],
+            'price' => ['required', 'numeric', 'min:0'],
+            'color' => ['required', 'string', 'max:20'],
+            'currency' => ['required', Rule::in(['EUR', 'USD', 'VND'])],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'description' => ['nullable', 'string'],
         ];
     }
 }
