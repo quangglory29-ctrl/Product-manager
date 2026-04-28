@@ -81,6 +81,19 @@
             background: #fff;
             padding: 1rem;
         }
+
+        .modal-form {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #productModal .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+        }
     </style>
 </head>
 <body>
@@ -179,7 +192,7 @@
                     <h2 id="productModalTitle" class="modal-title fs-5">{{ __('products.form.create_title') }}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="productForm">
+                <form id="productForm" class="modal-form">
                     <div class="modal-body">
                         <div id="formAlert" class="alert d-none mb-3" role="alert"></div>
                         <input type="hidden" id="productId">
