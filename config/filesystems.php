@@ -60,11 +60,13 @@ return [
             'report' => false,
         ],
         'product_uploads' => [
-        'driver' => 'local',
-        'root' => storage_path('app/public/uploads'),
-        'url' => env('APP_URL') . '/storage/uploads',
-        'visibility' => 'public',
-    ],
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
 
     ],
 

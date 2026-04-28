@@ -17,7 +17,7 @@ class SetLocale
     {
         $locale = $request->route('locale');
 
-        if (!in_array($locale, ['en', 'vi'])) {
+        if (! in_array($locale, ['en', 'vi'], true)) {
             $locale = 'en'; // Default locale
         }
 

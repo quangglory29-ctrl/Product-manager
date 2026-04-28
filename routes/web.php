@@ -3,9 +3,14 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('/vi/products');
 });
 
-Route::get('/products', function () {
-    return view('products');
-})->name('products.index');
+Route::redirect('/products', '/vi/products');
+
+Route::prefix('{locale}')
+    ->where(['locale' => 'en|vi'])
+    ->middleware('setLocale')
+    ->group(function () {
+        Route::view('/products', 'products')->name('products.index');
+    });

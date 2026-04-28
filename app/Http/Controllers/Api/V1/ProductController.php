@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Product\StoreProductRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
-use Illuminate\Http\Request;
-use Illuminate\Support\Js;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Models\Product;
 use App\Services\ProductImageService;
@@ -25,14 +23,22 @@ class ProductController extends Controller
                 ->latest('id')
                 ->paginate(10);
 
-            Return response()->json([
-                'message' => 'Products retrieved successfully.',
-                'data' => ProductResource::collection($products),
+            return response()->json([
+                'message' => __('products.api.retrieved'),
+                'data' => ProductResource::collection($products->getCollection()),
+                'pagination' => [
+                    'current_page' => $products->currentPage(),
+                    'last_page' => $products->lastPage(),
+                    'per_page' => $products->perPage(),
+                    'total' => $products->total(),
+                    'from' => $products->firstItem(),
+                    'to' => $products->lastItem(),
+                ],
             ], 200);
 
        } catch (\Exception $e) {
             return response()->json([
-                'message' => 'An error occurred while fetching products.',
+                'message' => __('products.api.fetch_error'),
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -61,7 +67,7 @@ class ProductController extends Controller
             DB::commit();
 
             return response()->json([
-                'message' => 'Product created successfully.',
+                'message' => __('products.api.created'),
                 'data' => new ProductResource($product),
             ], 201);
 
@@ -73,7 +79,7 @@ class ProductController extends Controller
             }
 
             return response()->json([
-                'message' => 'An error occurred while creating the product.',
+                'message' => __('products.api.create_error'),
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -119,7 +125,7 @@ class ProductController extends Controller
             DB::commit();
 
             return response()->json([
-                'message' => 'Product updated successfully.',
+                'message' => __('products.api.updated'),
                 'data' => new ProductResource($product),
             ], 200);
 
@@ -130,7 +136,7 @@ class ProductController extends Controller
                 $this->productImageService->delete($newImgPath);
             }
             return response()->json([
-                'message' => 'An error occurred while updating the product.',
+                'message' => __('products.api.update_error'),
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -156,13 +162,13 @@ class ProductController extends Controller
         DB::commit();
 
         return response()->json([
-            'message' => 'Product deleted successfully.',
+            'message' => __('products.api.deleted'),
         ], 200);
 
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json([
-                'message' => 'An error occurred while deleting the product.',
+                'message' => __('products.api.delete_error'),
                 'error' => $e->getMessage(),
             ], 500);
         }
