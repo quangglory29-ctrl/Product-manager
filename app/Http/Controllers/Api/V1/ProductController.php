@@ -62,6 +62,10 @@ class ProductController extends Controller
                 $data['image'] = $newImgPath;
             }
 
+            if (empty($data['code'])) {
+                $data['code'] = $this->generateUniqueProductCode();
+            }
+
             $product = Product::query()->create($data);
 
             DB::commit();
@@ -112,6 +116,12 @@ class ProductController extends Controller
             if($request->hasFile('image')) {
                 $newImgPath = $this->productImageService->store($request->file('image'));
                 $data['image'] = $newImgPath;
+            } elseif ($request->input('remove_image') === '1') {
+                $data['image'] = null;
+                if ($oldImgPath) {
+                    $this->productImageService->delete($oldImgPath);
+                    $oldImgPath = null; // Prevent double delete in afterCommit
+                }
             }
 
             $product->update($data);
@@ -172,5 +182,13 @@ class ProductController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+    private function generateUniqueProductCode(): string
+    {
+        do {
+            $code = 'PRD-' . strtoupper(bin2hex(random_bytes(4)));
+        } while (Product::where('code', $code)->exists());
+
+        return $code;
     }
 }

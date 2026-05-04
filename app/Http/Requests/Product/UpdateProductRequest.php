@@ -25,8 +25,8 @@ class UpdateProductRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' =>  [
-                'required',
+            'code' => [
+                'nullable',
                 'string',
                 'max:100',
                 Rule::unique('products', 'code')->ignore($this->route('product')->id),
@@ -36,13 +36,13 @@ class UpdateProductRequest extends FormRequest
             'color' => 'required|string|max:50',
             'currency' => [
                 'required',
-                 Rule::in(['EUR', 'USD', 'VND']),
+                Rule::in(['EUR', 'USD', 'VND']),
             ],
             'image' => [
                 'nullable',
                 'image',
                 'mimes:jpeg,png,jpg,gif,svg',
-                'max:2048', // Max size in kilobytes (2MB)
+                'max:4096', // Max size in kilobytes (2MB)
             ],
         ];
     }
