@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ProductPagination({ pagination, currentPage, onPageChange }) {
+export default function Pagination({ pagination, currentPage, onPageChange }) {
     if (!pagination.last_page || pagination.last_page <= 1) {
         return null;
     }

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ProductHeader({ onCreate }) {
+export default function Header({ onCreate }) {
     return (
         <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 mb-8 shadow-xl text-white flex flex-col md:flex-row justify-between items-center transition-transform hover:scale-[1.01] duration-300">
             <div>

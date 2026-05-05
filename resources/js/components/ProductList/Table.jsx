@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ProductTable({ products, onEdit, onDelete }) {
+export default function Table({ products, onEdit, onDelete }) {
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">

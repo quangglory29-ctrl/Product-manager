@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import ProductForm from './ProductForm';
-import ProductHeader from './ProductHeader';
-import ProductTable from './ProductTable';
-import ProductPagination from './ProductPagination';
+import ProductForm from '../ProductForm';
+import Header from './Header';
+import Table from './Table';
+import Pagination from './Pagination';
 import Swal from 'sweetalert2';
 
 export default function ProductList() {
@@ -119,16 +119,16 @@ export default function ProductList() {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
-            <ProductHeader onCreate={handleCreate} />
+            <Header onCreate={handleCreate} />
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <ProductTable
+                <Table
                     products={products}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
                 />
 
-                <ProductPagination
+                <Pagination
                     pagination={pagination}
                     currentPage={currentPage}
                     onPageChange={handlePageChange}
