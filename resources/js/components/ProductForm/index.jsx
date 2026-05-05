@@ -6,10 +6,14 @@ import DescriptionEditor from './DescriptionEditor';
 
 export default function ProductForm({ isOpen, onClose, product, onSave }) {
     const [formData, setFormData] = useState({
-        name: '', price: '', currency: 'VND', color: '#000000', description: ''
+        name: product?.name || '', 
+        price: product?.price || '', 
+        currency: product?.currency || 'VND', 
+        color: product?.color || '#000000', 
+        description: product?.description || ''
     });
     const [imageFile, setImageFile] = useState(null);
-    const [imagePreview, setImagePreview] = useState(null);
+    const [imagePreview, setImagePreview] = useState(product?.image_url || null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
 

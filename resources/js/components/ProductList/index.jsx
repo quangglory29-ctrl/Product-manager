@@ -135,12 +135,14 @@ export default function ProductList() {
                 />
             </div>
 
-            <ProductForm
-                isOpen={isFormOpen}
-                onClose={() => setIsFormOpen(false)}
-                product={editingProduct}
-                onSave={handleSaveSuccess}
-            />
+            {isFormOpen && (
+                <ProductForm
+                    isOpen={isFormOpen}
+                    onClose={() => setIsFormOpen(false)}
+                    product={editingProduct}
+                    onSave={handleSaveSuccess}
+                />
+            )}
         </div>
     );
 }
