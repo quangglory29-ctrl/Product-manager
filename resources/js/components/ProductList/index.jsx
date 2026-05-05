@@ -80,7 +80,11 @@ export default function ProductList() {
                 showConfirmButton: false,
             });
 
-            fetchProducts(currentPage);
+            if (products.length === 1 && currentPage > 1) {
+                setCurrentPage(currentPage - 1);
+            } else {
+                fetchProducts(currentPage);
+            }
         } catch (err) {
             Swal.fire('Lỗi', err.message, 'error');
         }
