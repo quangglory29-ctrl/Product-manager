@@ -13,17 +13,23 @@ export default function ProductList() {
     const [error, setError] = useState(null);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
+    const [locale, setLocale] = useState('vi');
+
 
     useEffect(() => {
         fetchProducts(currentPage);
-    }, [currentPage]);
+    }, [currentPage, locale]);
+
+    useEffect(() => {
+        localStorage.setItem('locale', locale);
+    }, [locale]);
 
     const fetchProducts = async (page = 1) => {
         setLoading(true);
         setError(null);
 
         try {
-            const response = await fetch(`/api/V1/vi/products?page=${page}`);
+            const response = await fetch(`/api/V1/${locale}/products?page=${page}`);
 
             if (!response.ok) {
                 throw new Error('Không thể lấy dữ liệu từ API');
@@ -61,20 +67,23 @@ export default function ProductList() {
         if (!result.isConfirmed) return;
 
         try {
-            const response = await fetch(`/api/V1/vi/products/${id}`, {
+            const response = await fetch(`/api/V1/${locale}/products/${id}`, {
                 method: 'DELETE',
                 headers: {
                     Accept: 'application/json',
                 },
             });
 
+            // Lấy thông báo từ BE trả về
+            const payload = await response.json();
+
             if (!response.ok) {
-                throw new Error('Không thể xoá sản phẩm');
+                throw new Error(payload.message || 'Không thể xoá sản phẩm');
             }
 
             await Swal.fire({
-                title: 'Thành công',
-                text: 'Đã xoá sản phẩm thành công',
+                title: locale === 'vi' ? 'Thành công' : 'Success',
+                text: payload.message,
                 icon: 'success',
                 timer: 1500,
                 showConfirmButton: false,
@@ -123,7 +132,9 @@ export default function ProductList() {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
-            <Header onCreate={handleCreate} />
+            <Header onCreate={handleCreate}
+                locale={locale}
+                setLocale={setLocale} />
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <Table
@@ -145,6 +156,7 @@ export default function ProductList() {
                     onClose={() => setIsFormOpen(false)}
                     product={editingProduct}
                     onSave={handleSaveSuccess}
+                    locale={locale}
                 />
             )}
         </div>

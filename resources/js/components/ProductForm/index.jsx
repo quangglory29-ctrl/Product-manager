@@ -4,12 +4,12 @@ import BasicFields from './BasicFields';
 import ImageUpload from './ImageUpload';
 import DescriptionEditor from './DescriptionEditor';
 
-export default function ProductForm({ isOpen, onClose, product, onSave }) {
+export default function ProductForm({ isOpen, onClose, product, onSave, locale }) {
     const [formData, setFormData] = useState({
-        name: product?.name || '', 
-        price: product?.price || '', 
-        currency: product?.currency || 'VND', 
-        color: product?.color || '#000000', 
+        name: product?.name || '',
+        price: product?.price || '',
+        currency: product?.currency || 'VND',
+        color: product?.color || '#000000',
         description: product?.description || ''
     });
     const [imageFile, setImageFile] = useState(null);
@@ -89,7 +89,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave }) {
 
         const data = new FormData();
         Object.keys(formData).forEach(key => data.append(key, formData[key]));
-        
+
         if (imageFile) {
             data.append('image', imageFile);
         } else if (product && !imagePreview) {
@@ -98,8 +98,8 @@ export default function ProductForm({ isOpen, onClose, product, onSave }) {
         }
 
         const isEdit = !!product;
-        const url = isEdit ? `/api/V1/vi/products/${product.id}` : '/api/V1/vi/products';
-        
+        const url = isEdit ? `/api/V1/${locale}/products/${product.id}` : `/api/V1/${locale}/products`;
+
         if (isEdit) {
             data.append('_method', 'PUT');
         }
@@ -110,17 +110,17 @@ export default function ProductForm({ isOpen, onClose, product, onSave }) {
                 headers: { 'Accept': 'application/json' },
                 body: data
             });
-            
+
             const payload = await response.json();
-            
+
             if (!response.ok) {
                 const validationMsg = payload.errors ? Object.values(payload.errors).flat().join('\n') : payload.message;
                 throw new Error(validationMsg || 'Lỗi khi lưu dữ liệu');
             }
-            
+
             Swal.fire({
-                title: 'Thành công',
-                text: isEdit ? 'Đã cập nhật sản phẩm' : 'Đã tạo sản phẩm mới',
+                title: locale === 'vi' ? 'Thành công' : 'Success',
+                text: payload.message,
                 icon: 'success',
                 timer: 1500,
                 showConfirmButton: false
@@ -151,12 +151,12 @@ export default function ProductForm({ isOpen, onClose, product, onSave }) {
 
                 <form onSubmit={handleSubmit} className="p-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <BasicFields 
-                            formData={formData} 
-                            handleChange={handleChange} 
+                        <BasicFields
+                            formData={formData}
+                            handleChange={handleChange}
                         />
-                        
-                        <ImageUpload 
+
+                        <ImageUpload
                             imagePreview={imagePreview}
                             isDragging={isDragging}
                             handleDragOver={handleDragOver}
@@ -166,7 +166,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave }) {
                             handleImageChange={handleImageChange}
                         />
 
-                        <DescriptionEditor 
+                        <DescriptionEditor
                             description={formData.description}
                             handleEditorChange={handleEditorChange}
                         />
