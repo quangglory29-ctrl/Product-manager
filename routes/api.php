@@ -3,6 +3,7 @@
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\Admin\UserRoleController;
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
@@ -26,4 +27,7 @@ Route::prefix('V1/{locale}')
 
         Route::delete('products/{product}', [ProductController::class, 'destroy'])
             ->middleware('permission:delete product');
+        Route::put('admin/users/{user}/role', [UserRoleController::class, 'update'])
+            ->middleware('role:Admin');
+
     });

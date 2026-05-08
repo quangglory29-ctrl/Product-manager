@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 
 class ProductValidationTest extends TestCase
 {
@@ -11,7 +13,7 @@ class ProductValidationTest extends TestCase
 
     public function test_name_is_required(): void
     {
-        $response = $this->postJson('/api/V1/vi/products', [
+        $response = $this->actingAs($this->admin)->postJson('/api/V1/vi/products', [
             'price' => 100000,
             'color' => 'Red',
             'currency' => 'VND',
@@ -23,7 +25,7 @@ class ProductValidationTest extends TestCase
 
     public function test_price_is_required(): void
     {
-        $response = $this->postJson('/api/V1/vi/products', [
+        $response = $this->actingAs($this->admin)->postJson('/api/V1/vi/products', [
             'name' => 'Sản phẩm test',
             'color' => 'Red',
             'currency' => 'VND',
@@ -35,7 +37,7 @@ class ProductValidationTest extends TestCase
 
     public function test_price_must_be_at_least_zero(): void
     {
-        $response = $this->postJson('/api/V1/vi/products', [
+        $response = $this->actingAs($this->admin)->postJson('/api/V1/vi/products', [
             'name' => 'Sản phẩm test',
             'price' => -10,
             'color' => 'Red',
@@ -48,7 +50,7 @@ class ProductValidationTest extends TestCase
 
     public function test_color_is_required(): void
     {
-        $response = $this->postJson('/api/V1/vi/products', [
+        $response = $this->actingAs($this->admin)->postJson('/api/V1/vi/products', [
             'name' => 'Sản phẩm test',
             'price' => 100000,
             'currency' => 'VND',
@@ -60,7 +62,7 @@ class ProductValidationTest extends TestCase
 
     public function test_currency_must_be_valid(): void
     {
-        $response = $this->postJson('/api/V1/vi/products', [
+        $response = $this->actingAs($this->admin)->postJson('/api/V1/vi/products', [
             'name' => 'Sản phẩm test',
             'price' => 100000,
             'color' => 'Red',
@@ -70,4 +72,20 @@ class ProductValidationTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['currency']);
     }
+
+    protected User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+
+        $this->admin = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $this->admin->assignRole('Admin');
+    }
+
 }
