@@ -9,12 +9,21 @@ Route::get('/test', function () {
 });
 
 Route::prefix('V1/{locale}')
-->middleware('setLocale')
-->group(function () {
-    Route::get('products', [ProductController::class, 'index']);
-    Route::post('products', [ProductController::class, 'store']);
-    Route::get('products/{product}', [ProductController::class, 'show']);
-    Route::put('products/{product}', [ProductController::class, 'update']);
-    Route::delete('products/{product}', [ProductController::class, 'destroy']);
-});
+    ->where(['locale' => 'en|vi'])
+    ->middleware(['setLocale', 'auth'])
+    ->group(function () {
+        Route::get('products', [ProductController::class, 'index'])
+            ->middleware('permission:view products');
 
+        Route::post('products', [ProductController::class, 'store'])
+            ->middleware('permission:create product');
+
+        Route::get('products/{product}', [ProductController::class, 'show'])
+            ->middleware('permission:view products');
+
+        Route::put('products/{product}', [ProductController::class, 'update'])
+            ->middleware('permission:update product');
+
+        Route::delete('products/{product}', [ProductController::class, 'destroy'])
+            ->middleware('permission:delete product');
+    });
