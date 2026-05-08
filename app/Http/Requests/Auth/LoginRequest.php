@@ -32,7 +32,9 @@ class LoginRequest extends FormRequest
                 'regex:/[A-Z]/',
                 'regex:/[0-9]/',
             ],
-            'g-recaptcha-response' => ['nullable'], // tạm để test BE
+            'g-recaptcha-response' => app()->environment('testing')
+                ? ['nullable']
+                : ['required', 'captcha'], // tạm để test BE
         ];
     }
 }
