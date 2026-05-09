@@ -16,7 +16,7 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         return response()->json([
-            'message' => 'Login success.',
+            'message' => __('auth.login_success'),
             'data' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -33,7 +33,7 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return response()->json([
-            'message' => 'Logout success.',
+            'message' => __('auth.logout_success'),
         ]);
     }
 }

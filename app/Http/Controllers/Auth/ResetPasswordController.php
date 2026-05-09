@@ -20,7 +20,7 @@ class ResetPasswordController extends Controller
         }
 
         return response()->json([
-            'message' => 'Password reset successfully.',
+            'message' => __('auth.password_reset_success'),
         ]);
     }
 }

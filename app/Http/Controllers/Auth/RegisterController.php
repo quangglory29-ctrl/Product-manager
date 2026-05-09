@@ -14,7 +14,7 @@ class RegisterController extends Controller
     public function create()
     {
         return response()->json([
-            'message' => 'Register endpoint is available. Submit a POST request to register.',
+            'message' => __('auth.endpoints.register'),
         ]);
     }
 
@@ -25,7 +25,7 @@ class RegisterController extends Controller
         $user = $registrationService->register($request->validated());
 
         return response()->json([
-            'message' => 'Register success. Please check your email.',
+            'message' => __('auth.register_success'),
             'data' => [
                 'id' => $user->id,
                 'email' => $user->email,
@@ -41,7 +41,7 @@ class RegisterController extends Controller
             $emailVerificationService->verify($request->query('token'));
 
             return response()->json([
-                'message' => 'Email confirmed successfully.',
+                'message' => __('auth.email_confirmed'),
             ]);
         } catch (Exception $e) {
             return response()->json([

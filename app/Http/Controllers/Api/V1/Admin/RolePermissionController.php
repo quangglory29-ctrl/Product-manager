@@ -12,7 +12,7 @@ class RolePermissionController extends Controller
     public function index(string $locale, RolePermissionService $service)
     {
         return response()->json([
-            'message' => 'Roles and permissions retrieved successfully.',
+            'message' => __('admin.roles_retrieved'),
             'data' => $service->getAll(),
         ]);
     }
@@ -29,7 +29,7 @@ class RolePermissionController extends Controller
         );
 
         return response()->json([
-            'message' => 'Role permissions updated successfully.',
+            'message' => __('admin.role_updated'),
             'data' => [
                 'id' => $role->id,
                 'name' => $role->name,

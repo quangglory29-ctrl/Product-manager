@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function RegisterForm({ onGoLogin }) {
 
@@ -66,7 +67,7 @@ export default function RegisterForm({ onGoLogin }) {
             : '';
 
         if (!captchaToken) {
-            setError('Please complete captcha.');
+            Swal.fire('Lỗi', 'Please complete captcha.', 'error');
             setLoading(false);
             return;
         }
@@ -80,16 +81,26 @@ export default function RegisterForm({ onGoLogin }) {
             }),
             });
 
-            setMessage(response.message || 'Register success. Please check your email.');
             if (captchaWidgetIdRef.current !== null) {
-            window.grecaptcha?.reset(captchaWidgetIdRef.current);
+                window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
+
+            Swal.fire({
+                title: 'Thành công',
+                text: response.message || 'Register success. Please check your email.',
+                icon: 'success',
+            });
         } catch (err) {
-            setError(err.message || 'Register failed.');
+            const messages = extractErrorMessages(err);
+            Swal.fire({
+                title: 'Lỗi',
+                html: messages.join('<br>'),
+                icon: 'error'
+            });
+
             setFieldErrors(err.errors || {});
-            setErrorDetails(extractErrorMessages(err));
             if (captchaWidgetIdRef.current !== null) {
-            window.grecaptcha?.reset(captchaWidgetIdRef.current);
+                window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
         } finally {
             setLoading(false);
@@ -102,17 +113,6 @@ export default function RegisterForm({ onGoLogin }) {
                 Register
             </h2>
 
-            {error && (
-                <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                    {error}
-                </p>
-            )}
-
-            {message && (
-                <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-600">
-                    {message}
-                </p>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -218,13 +218,6 @@ export default function RegisterForm({ onGoLogin }) {
                 >
                     {loading ? 'Registering...' : 'Register'}
                 </button>
-                {!!errorDetails.length && (
-                <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {errorDetails.map((message, index) => (
-                    <p key={`${message}-${index}`}>{message}</p>
-                    ))}
-                </div>
-                )}
 
                 <div ref={captchaRef} style={{ marginBottom: '16px' }}></div>
 

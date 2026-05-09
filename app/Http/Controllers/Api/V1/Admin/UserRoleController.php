@@ -21,7 +21,7 @@ class UserRoleController extends Controller
         );
 
         return response()->json([
-            'message' => 'User role updated successfully.',
+            'message' => __('admin.user_role_updated'),
             'data' => [
                 'id' => $user->id,
                 'name' => $user->name,

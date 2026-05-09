@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoForgotPassword }) {
     const [form, setForm] = useState({
@@ -61,7 +62,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
             : '';
 
         if (!captchaToken) {
-            setError('Please complete captcha.');
+            Swal.fire('Lỗi', 'Please complete captcha.', 'error');
             setLoading(false);
             return;
         }
@@ -79,11 +80,23 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
             if (captchaWidgetIdRef.current !== null) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
-            setSuccess('Login success. Redirecting...');
+            
+            Swal.fire({
+                title: 'Thành công',
+                text: 'Đăng nhập thành công!',
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            });
+
             await onLoginSuccess();
         } catch (err) {
-            setError(err.message || 'Login failed.');
-            setErrorDetails(extractErrorMessages(err));
+            const messages = extractErrorMessages(err);
+            Swal.fire({
+                title: 'Lỗi',
+                html: messages.join('<br>'),
+                icon: 'error'
+            });
             if (captchaWidgetIdRef.current !== null) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
@@ -99,25 +112,6 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                 Login
             </h2>
 
-            {error && (
-                <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                    {error}
-                </p>
-            )}
-
-            {!error && success && (
-                <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
-                    {success}
-                </p>
-            )}
-
-            {!!errorDetails.length && (
-                <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {errorDetails.map((message, index) => (
-                        <p key={`${message}-${index}`}>{message}</p>
-                    ))}
-                </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

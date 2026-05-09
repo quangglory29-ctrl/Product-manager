@@ -11,21 +11,21 @@ class EmailVerificationService
     public function verify(?string $token): bool
     {
         if (! $token) {
-            throw new Exception('Token is required.');
+            throw new Exception(__('auth.errors.token_required'));
         }
 
         $record = EmailVerificationToken::where('token', $token)->first();
 
         if (! $record) {
-            throw new Exception('Token does not exist.');
+            throw new Exception(__('auth.errors.token_not_found'));
         }
 
         if ($record->used_at) {
-            throw new Exception('Token has already been used.');
+            throw new Exception(__('auth.errors.token_used'));
         }
 
         if ($record->expires_at->isPast()) {
-            throw new Exception('Token has expired.');
+            throw new Exception(__('auth.errors.token_expired'));
         }
 
         DB::transaction(function () use ($record) {

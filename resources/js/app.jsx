@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
+import Swal from 'sweetalert2';
 
 import { apiRequest } from './services/api';
 import ProductList from './components/ProductList';
@@ -45,8 +46,15 @@ export default function App() {
 
     const handleLogout = async () => {
         try {
-            await apiRequest('/logout', {
+            const response = await apiRequest('/logout', {
                 method: 'POST',
+            });
+            Swal.fire({
+                title: 'Thành công',
+                text: response.message,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
             });
         } catch (error) {
         }

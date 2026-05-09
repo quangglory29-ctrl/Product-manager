@@ -28,7 +28,7 @@ class AuthForgotResetPasswordTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'If the email exists, a reset link has been sent.',
+                'message' => __('auth.reset_link_sent'),
             ]);
     }
 
@@ -61,7 +61,7 @@ class AuthForgotResetPasswordTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'Password reset successfully.',
+                'message' => __('auth.password_reset_success'),
             ]);
 
         $this->assertTrue(Hash::check('NewPassword1', $user->fresh()->password));

@@ -35,7 +35,11 @@ export default function ProductList() {
             setProducts(data.data || []);
             setPagination(data.pagination || {});
         } catch (err) {
-            setError(err.message);
+            Swal.fire({
+                title: 'Lỗi',
+                text: err.message,
+                icon: 'error'
+            });
         } finally {
             setLoading(false);
         }
@@ -106,14 +110,6 @@ export default function ProductList() {
         );
     }
 
-    if (error) {
-        return (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mt-6" role="alert">
-                <strong className="font-bold">Lỗi: </strong>
-                <span className="block sm:inline">{error}</span>
-            </div>
-        );
-    }
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">

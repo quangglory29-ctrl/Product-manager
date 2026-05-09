@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function RolePermissionManager({ locale = 'vi', onBack }) {
     const [roles, setRoles] = useState([]);
@@ -33,8 +34,12 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
 
             setSelectedPermissions(initialSelected);
         } catch (err) {
-            setError(err.message || 'Cannot load roles and permissions.');
-            setErrorDetails(extractErrorMessages(err));
+            const messages = extractErrorMessages(err);
+            Swal.fire({
+                title: 'Lỗi',
+                html: messages.join('<br>'),
+                icon: 'error'
+            });
         } finally {
             setLoading(false);
         }
@@ -76,11 +81,21 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
                 }),
             });
 
-            setMessage(response.message || `${roleName} permissions updated successfully.`);
+            Swal.fire({
+                title: 'Thành công',
+                text: response.message || `${roleName} permissions updated successfully.`,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            });
             await fetchRolesPermissions();
         } catch (err) {
-            setError(err.message || 'Cannot update role permissions.');
-            setErrorDetails(extractErrorMessages(err));
+            const messages = extractErrorMessages(err);
+            Swal.fire({
+                title: 'Lỗi',
+                html: messages.join('<br>'),
+                icon: 'error'
+            });
         } finally {
             setSavingRole('');
         }
@@ -108,25 +123,6 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
                 )}
             </div>
 
-            {message && (
-                <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
-                    {message}
-                </p>
-            )}
-
-            {error && (
-                <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                    {error}
-                </p>
-            )}
-
-            {!!errorDetails.length && (
-                <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {errorDetails.map((message, index) => (
-                        <p key={`${message}-${index}`}>{message}</p>
-                    ))}
-                </div>
-            )}
 
             <div className="space-y-6">
                 {roles.map((role) => (

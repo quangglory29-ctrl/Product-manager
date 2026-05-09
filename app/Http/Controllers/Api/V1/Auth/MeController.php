@@ -12,7 +12,7 @@ class MeController extends Controller
         $user = $request->user();
 
         return response()->json([
-            'message' => 'Current user retrieved successfully.',
+            'message' => __('auth.user_retrieved'),
             'data' => [
                 'id' => $user->id,
                 'name' => $user->name,

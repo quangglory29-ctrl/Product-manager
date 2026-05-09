@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { apiRequest } from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function ResetPasswordForm({ token = '', email = '', onGoLogin }) {
     const [form, setForm] = useState({
@@ -34,9 +35,17 @@ export default function ResetPasswordForm({ token = '', email = '', onGoLogin })
                 body: JSON.stringify(form),
             });
 
-            setMessage(response.message || 'Password reset successfully.');
+            Swal.fire({
+                title: 'Thành công',
+                text: response.message || 'Password reset successfully.',
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            });
+            
+            setTimeout(() => onGoLogin(), 1500);
         } catch (err) {
-            setError(err.message || 'Reset password failed.');
+            Swal.fire('Lỗi', err.message || 'Reset password failed.', 'error');
         } finally {
             setLoading(false);
         }
@@ -48,17 +57,6 @@ export default function ResetPasswordForm({ token = '', email = '', onGoLogin })
                 Reset Password
             </h2>
 
-            {error && (
-                <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                    {error}
-                </p>
-            )}
-
-            {message && (
-                <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-600">
-                    {message}
-                </p>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

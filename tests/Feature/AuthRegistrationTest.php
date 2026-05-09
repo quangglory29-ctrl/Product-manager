@@ -78,7 +78,7 @@ class AuthRegistrationTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'Email confirmed successfully.',
+                'message' => __('auth.email_confirmed'),
             ]);
 
         $this->assertNotNull($user->fresh()->email_verified_at);
@@ -91,7 +91,7 @@ class AuthRegistrationTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJson([
-                'message' => 'Token does not exist.',
+                'message' => __('auth.errors.token_not_found'),
             ]);
     }
 
@@ -114,7 +114,7 @@ class AuthRegistrationTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJson([
-                'message' => 'Token has expired.',
+                'message' => __('auth.errors.token_expired'),
             ]);
 
         Carbon::setTestNow();

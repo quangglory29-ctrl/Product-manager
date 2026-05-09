@@ -15,7 +15,7 @@ class ForgotPasswordController extends Controller
 
         $response = [
             'message' => $result['status'] === Password::RESET_LINK_SENT
-                ? 'If the email exists, a reset link has been sent.'
+                ? __('auth.reset_link_sent')
                 : __($result['status']),
         ];
 

@@ -37,7 +37,7 @@ class UserRoleAssignmentTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'User role updated successfully.',
+                'message' => __('admin.user_role_updated'),
                 'data' => [
                     'id' => $targetUser->id,
                     'email' => $targetUser->email,

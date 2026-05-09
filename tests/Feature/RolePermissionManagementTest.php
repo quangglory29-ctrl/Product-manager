@@ -31,7 +31,7 @@ class RolePermissionManagementTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'Roles and permissions retrieved successfully.',
+                'message' => __('admin.roles_retrieved'),
             ])
             ->assertJsonStructure([
                 'message',
@@ -60,7 +60,7 @@ class RolePermissionManagementTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'Role permissions updated successfully.',
+                'message' => __('admin.role_updated'),
                 'data' => [
                     'name' => 'Manager',
                 ],

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
     const [email, setEmail] = useState('');
@@ -46,7 +47,7 @@ export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
                 : '';
 
         if (!captchaToken) {
-            setError('Please complete captcha.');
+            Swal.fire('Lỗi', 'Please complete captcha.', 'error');
             setLoading(false);
             return;
         }
@@ -60,18 +61,27 @@ export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
                 }),
             });
 
-            setMessage(response.message || 'Reset link sent.');
-
-            if (response.debug_reset_url) {
-                setMessage((prev) => `${prev}\n${response.debug_reset_url}`);
-            }
-
             if (captchaWidgetIdRef.current !== null) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
+
+            let successMsg = response.message || 'Reset link sent.';
+            if (response.debug_reset_url) {
+                successMsg += `\nDebug URL: ${response.debug_reset_url}`;
+            }
+
+            Swal.fire({
+                title: 'Thành công',
+                text: successMsg,
+                icon: 'success',
+            });
         } catch (err) {
-            setError(err.message || 'Cannot send reset link.');
-            setErrorDetails(extractErrorMessages(err));
+            const messages = extractErrorMessages(err);
+            Swal.fire({
+                title: 'Lỗi',
+                html: messages.join('<br>'),
+                icon: 'error'
+            });
 
             if (captchaWidgetIdRef.current !== null) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
@@ -87,17 +97,6 @@ export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
                 Forgot Password
             </h2>
 
-            {error && (
-                <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                    {error}
-                </p>
-            )}
-
-            {message && (
-                <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-600">
-                    {message}
-                </p>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
@@ -124,13 +123,6 @@ export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
                 </button>
             </form>
 
-            {!!errorDetails.length && (
-                <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {errorDetails.map((message, index) => (
-                        <p key={`${message}-${index}`}>{message}</p>
-                    ))}
-                </div>
-            )}
 
             <hr className="my-5 border-gray-200" />
 

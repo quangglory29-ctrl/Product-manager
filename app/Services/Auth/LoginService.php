@@ -16,7 +16,7 @@ class LoginService
 
         if (! $attempt) {
             abort(response()->json([
-                'message' => 'Email or password is invalid.',
+                'message' => __('auth.errors.invalid_credentials'),
             ], 422));
         }
 
@@ -28,7 +28,7 @@ class LoginService
             Auth::logout();
 
             abort(response()->json([
-                'message' => 'Please verify your email before logging in.',
+                'message' => __('auth.errors.email_not_verified'),
             ], 403));
         }
 
