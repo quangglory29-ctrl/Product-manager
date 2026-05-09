@@ -4,6 +4,7 @@ import Header from './Header';
 import Table from './Table';
 import Pagination from './Pagination';
 import Swal from 'sweetalert2';
+import { apiRequest } from '../../services/api';
 
 export default function ProductList() {
     const [products, setProducts] = useState([]);
@@ -29,13 +30,7 @@ export default function ProductList() {
         setError(null);
 
         try {
-            const response = await fetch(`/api/V1/${locale}/products?page=${page}`);
-
-            if (!response.ok) {
-                throw new Error('Không thể lấy dữ liệu từ API');
-            }
-
-            const data = await response.json();
+            const data = await apiRequest(`/web-api/V1/${locale}/products?page=${page}`);
 
             setProducts(data.data || []);
             setPagination(data.pagination || {});
@@ -67,19 +62,9 @@ export default function ProductList() {
         if (!result.isConfirmed) return;
 
         try {
-            const response = await fetch(`/api/V1/${locale}/products/${id}`, {
+            const payload = await apiRequest(`/web-api/V1/${locale}/products/${id}`, {
                 method: 'DELETE',
-                headers: {
-                    Accept: 'application/json',
-                },
             });
-
-            // Lấy thông báo từ BE trả về
-            const payload = await response.json();
-
-            if (!response.ok) {
-                throw new Error(payload.message || 'Không thể xoá sản phẩm');
-            }
 
             await Swal.fire({
                 title: locale === 'vi' ? 'Thành công' : 'Success',
@@ -95,7 +80,7 @@ export default function ProductList() {
                 fetchProducts(currentPage);
             }
         } catch (err) {
-            Swal.fire('Lỗi', err.message, 'error');
+            Swal.fire('Lỗi', err.message || 'Không thể xoá sản phẩm', 'error');
         }
     };
 

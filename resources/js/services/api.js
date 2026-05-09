@@ -1,0 +1,60 @@
+export async function apiRequest(url, options = {}) {
+  const isFormData = options.body instanceof FormData;
+
+  const response = await fetch(url, {
+    headers: {
+      Accept: 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(options.headers || {}),
+    },
+    credentials: 'same-origin',
+    ...options,
+  });
+
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json')
+    ? await response.json().catch(() => ({}))
+    : {};
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: data.message || `Request failed with status ${response.status}.`,
+      errors: data.errors || {},
+      data,
+    };
+  }
+
+  return data;
+}
+
+export function extractErrorMessages(error) {
+    if (!error) {
+        return [];
+    }
+
+    const messages = [];
+    const validationErrors = error.errors || {};
+
+    Object.values(validationErrors).forEach((fieldErrors) => {
+        if (Array.isArray(fieldErrors)) {
+            fieldErrors.forEach((message) => {
+                if (message) {
+                    messages.push(message);
+                }
+            });
+
+            return;
+        }
+
+        if (fieldErrors) {
+            messages.push(String(fieldErrors));
+        }
+    });
+
+    if (!messages.length && error.message) {
+        messages.push(error.message);
+    }
+
+    return messages;
+}

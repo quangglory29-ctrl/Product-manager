@@ -25,7 +25,7 @@ class AuthRouteProtectionTest extends TestCase
 
         $response = $this->actingAs($user)->get('/vi/products');
 
-        $response->assertStatus(500);
+        $response->assertStatus(200);
         $this->assertAuthenticatedAs($user);
     }
 

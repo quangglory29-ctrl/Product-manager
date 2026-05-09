@@ -1,0 +1,159 @@
+import React, { useState } from 'react';
+import { apiRequest } from '../../services/api';
+
+export default function ResetPasswordForm({ token = '', email = '', onGoLogin }) {
+    const [form, setForm] = useState({
+        token,
+        email,
+        password: '',
+        password_confirmation: '',
+    });
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleChange = (e) => {
+        setForm({
+            ...form,
+            [e.target.name]: e.target.value,
+        });
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setMessage('');
+        setError('');
+        setLoading(true);
+
+        try {
+            const response = await apiRequest('/reset-password', {
+                method: 'POST',
+                body: JSON.stringify(form),
+            });
+
+            setMessage(response.message || 'Password reset successfully.');
+        } catch (err) {
+            setError(err.message || 'Reset password failed.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="mx-auto mt-10 w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-5 text-center text-2xl font-semibold text-gray-800">
+                Reset Password
+            </h2>
+
+            {error && (
+                <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
+                    {error}
+                </p>
+            )}
+
+            {message && (
+                <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-600">
+                    {message}
+                </p>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700" type="hidden">
+                        {/* Token */}
+                    </label>
+                    <input
+                        name="token"
+                        type="hidden"
+                        value={form.token}
+                        onChange={handleChange}
+                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">
+                        Email
+                    </label>
+                    <input
+                        name="email"
+                        value={form.email}
+                        onChange={handleChange}
+                        readOnly
+                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">
+                        New Password
+                    </label>
+
+                    <div className="flex gap-2">
+                        <input
+                            type={showPassword ? 'text' : 'password'}
+                            name="password"
+                            value={form.password}
+                            onChange={handleChange}
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                        >
+                            {showPassword ? 'Hide' : 'Show'}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">
+                        Confirm Password
+                    </label>
+
+                    <div className="flex gap-2">
+                        <input
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            name="password_confirmation"
+                            value={form.password_confirmation}
+                            onChange={handleChange}
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setShowConfirmPassword(!showConfirmPassword)
+                            }
+                            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                        >
+                            {showConfirmPassword ? 'Hide' : 'Show'}
+                        </button>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+                >
+                    {loading ? 'Resetting...' : 'Reset Password'}
+                </button>
+            </form>
+
+            <hr className="my-5 border-gray-200" />
+
+            <button
+                onClick={onGoLogin}
+                className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
+            >
+                Back to Login
+            </button>
+        </div>
+    );
+}

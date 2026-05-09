@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý Sản phẩm (React)</title>
+    <script>
+        window.NOCAPTCHA_SITEKEY = "{{ config('captcha.sitekey') }}";
+    </script>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <!-- Load Vite và file app.jsx của React -->
     @viteReactRefresh
     @vite('resources/js/app.jsx')

@@ -1,19 +1,125 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
+
+import { apiRequest } from './services/api';
 import ProductList from './components/ProductList';
+import LoginForm from './components/Auth/LoginForm';
+import RegisterForm from './components/Auth/RegisterForm';
+import ForgotPasswordForm from './components/Auth/ForgotPasswordForm';
+import ResetPasswordForm from './components/Auth/ResetPasswordForm';
+import UserBar from './components/Auth/UserBar';
+import RolePermissionManager from './components/Admin/RolePermissionManager';
 
 export default function App() {
+    const [page, setPage] = useState('login');
+    const [user, setUser] = useState(null);
+    const [locale, setLocale] = useState('vi');
+    const [resetToken, setResetToken] = useState('');
+    const [resetEmail, setResetEmail] = useState('');
+
+    useEffect(() => {
+        const match = window.location.pathname.match(/^\/reset-password\/([^/]+)$/);
+
+        if (match) {
+            const params = new URLSearchParams(window.location.search);
+            setResetToken(match[1]);
+            setResetEmail(params.get('email') || '');
+            setPage('reset-password');
+            return;
+        }
+
+        fetchMe();
+    }, []);
+
+    const fetchMe = async () => {
+        try {
+            const response = await apiRequest('/me');
+            setUser(response.data);
+            setPage('products');
+        } catch (error) {
+            setUser(null);
+            setPage('login');
+        }
+    };
+
+    const handleLogout = async () => {
+        try {
+            await apiRequest('/logout', {
+                method: 'POST',
+            });
+        } catch (error) {
+        }
+
+        setUser(null);
+        setPage('login');
+    };
+
     return (
-        <div className="min-h-screen bg-gray-50/50">
-            <ProductList />
+        <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+            {user && (
+                <UserBar
+                    user={user}
+                    onLogout={handleLogout}
+                    onGoAdminPermissions={() => setPage('role-permissions')}
+                />
+            )}
+
+            {!user && page === 'login' && (
+                <LoginForm
+                    locale={locale}
+                    onLoginSuccess={async () => {
+                        await fetchMe();
+                    }}
+                    onGoRegister={() => setPage('register')}
+                    onGoForgotPassword={() => setPage('forgot-password')}
+                />
+            )}
+
+            {!user && page === 'register' && (
+                <RegisterForm
+                    onGoLogin={() => setPage('login')}
+                />
+            )}
+
+            {!user && page === 'forgot-password' && (
+                <ForgotPasswordForm
+                    onGoLogin={() => setPage('login')}
+                    onGoResetPassword={(token) => {
+                        setResetToken(token || '');
+                        setPage('reset-password');
+                    }}
+                />
+            )}
+
+            {!user && page === 'reset-password' && (
+                <ResetPasswordForm
+                    token={resetToken}
+                    email={resetEmail}
+                    onGoLogin={() => setPage('login')}
+                />
+            )}
+
+            {user && page === 'products' && (
+                <ProductList />
+            )}
+            {user && page === 'role-permissions' && (
+                <RolePermissionManager
+                    locale={locale}
+                    onBack={() => setPage('products')}
+                />
+            )}
+
         </div>
     );
 }
 
-// Bắt lấy cái div#root trong file blade
 const rootElement = document.getElementById('root');
+
 if (rootElement) {
-    const root = createRoot(rootElement);
-    root.render(<App />);
+    if (!window.__APP_ROOT__) {
+        window.__APP_ROOT__ = createRoot(rootElement);
+    }
+
+    window.__APP_ROOT__.render(<App />);
 }
