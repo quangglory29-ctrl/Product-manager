@@ -25,6 +25,7 @@ class RegisterController extends Controller
 
         return response()->json([
             'message' => __('auth.register_success'),
+            'debug_verification_url' => $registrationResult['verification_url'] ?? null,
             'data' => [
                 'id' => $user->id,
                 'email' => $user->email,

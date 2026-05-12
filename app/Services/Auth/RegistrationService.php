@@ -23,6 +23,9 @@ class RegistrationService
                 'password' => Hash::make($data['password']),
             ]);
 
+            // Gán role mặc định là User
+            $user->assignRole('User');
+
             $token = Str::random(64);
 
             EmailVerificationToken::create([
@@ -35,7 +38,7 @@ class RegistrationService
 
             return [
                 'user' => $user,
-                'verification_url' => url('/api/V1/vi/auth/confirm-email?token=' . $token),
+                'verification_url' => url('/api/V1/vi/auth/confirm-email?token=' . $token . '&email=' . $user->email),
             ];
         });
     }

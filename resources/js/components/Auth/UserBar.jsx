@@ -11,6 +11,9 @@ export default function UserBar({ user, onLogout, onGoAdminPermissions, onGoProd
                     <strong className="font-semibold text-gray-900">
                         {user?.name}
                     </strong>
+                    <span className="ml-2 text-xs text-gray-500">
+                        ({user?.roles?.join(', ') || 'No Role'})
+                    </span>
                 </div>
 
                 <button

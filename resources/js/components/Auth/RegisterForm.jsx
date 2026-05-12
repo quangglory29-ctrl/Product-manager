@@ -85,9 +85,16 @@ export default function RegisterForm({ locale, onGoLogin }) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
 
+            let successMsg = response.message || 'Register success. Please check your email.';
+            const debugUrl = response.data?.verification_url || response.debug_verification_url;
+
+            if (debugUrl) {
+                successMsg += `<br><br><strong>Link kích hoạt (Debug):</strong><br><a href="${debugUrl}" target="_blank" style="color: #3085d6; word-break: break-all;">${debugUrl}</a>`;
+            }
+
             Swal.fire({
                 title: 'Thành công',
-                text: response.message || 'Register success. Please check your email.',
+                html: successMsg,
                 icon: 'success',
             });
         } catch (err) {
