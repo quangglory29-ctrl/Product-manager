@@ -34,7 +34,7 @@ class ProductApiTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($this->admin)->getJson('/api/V1/vi/products');
+        $response = $this->asApiUser($this->admin)->getJson('/api/V1/vi/products');
 
         // Assert
         $response->assertStatus(200)
@@ -67,7 +67,7 @@ class ProductApiTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($this->admin)->getJson('/api/V1/en/products');
+        $response = $this->asApiUser($this->admin)->getJson('/api/V1/en/products');
 
         // Assert
         $response->assertStatus(200)
@@ -91,7 +91,7 @@ class ProductApiTest extends TestCase
         ];
 
         // Act
-        $response = $this->actingAs($this->admin)->postJson('/api/V1/vi/products', $payload);
+        $response = $this->asApiUser($this->admin)->postJson('/api/V1/vi/products', $payload);
 
         // Assert
         $response->assertStatus(201)
@@ -122,7 +122,7 @@ class ProductApiTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($this->admin)->getJson("/api/V1/vi/products/{$product->id}");
+        $response = $this->asApiUser($this->admin)->getJson("/api/V1/vi/products/{$product->id}");
 
         // Assert
         $response->assertStatus(200)
@@ -153,7 +153,7 @@ class ProductApiTest extends TestCase
         ];
 
         // Act
-        $response = $this->actingAs($this->admin)->putJson("/api/V1/vi/products/{$product->id}", $payload);
+        $response = $this->asApiUser($this->admin)->putJson("/api/V1/vi/products/{$product->id}", $payload);
 
         // Assert
         $response->assertStatus(200)
@@ -184,7 +184,7 @@ class ProductApiTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($this->admin)->deleteJson("/api/V1/vi/products/{$product->id}");
+        $response = $this->asApiUser($this->admin)->deleteJson("/api/V1/vi/products/{$product->id}");
 
         // Assert
         $response->assertStatus(200);
@@ -207,8 +207,8 @@ class ProductApiTest extends TestCase
         ]);
 
         // Act
-        $viResponse = $this->actingAs($this->admin)->getJson('/api/V1/vi/products');
-        $enResponse = $this->actingAs($this->admin)->getJson('/api/V1/en/products');
+        $viResponse = $this->asApiUser($this->admin)->getJson('/api/V1/vi/products');
+        $enResponse = $this->asApiUser($this->admin)->getJson('/api/V1/en/products');
 
         // Assert
         $viResponse->assertStatus(200);
@@ -236,3 +236,5 @@ class ProductApiTest extends TestCase
     }
 
 }
+
+

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
 
-export default function RegisterForm({ onGoLogin }) {
+export default function RegisterForm({ locale, onGoLogin }) {
 
     const [errorDetails, setErrorDetails] = useState([]);
     const captchaRef = useRef(null);
@@ -31,12 +31,12 @@ export default function RegisterForm({ onGoLogin }) {
             if (!captchaRef.current || captchaWidgetIdRef.current !== null) return;
 
             if (!window.grecaptcha || !window.NOCAPTCHA_SITEKEY) {
-            timerId = window.setTimeout(renderCaptcha, 300);
-            return;
+                timerId = window.setTimeout(renderCaptcha, 300);
+                return;
             }
 
             captchaWidgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
-            sitekey: window.NOCAPTCHA_SITEKEY,
+                sitekey: window.NOCAPTCHA_SITEKEY,
             });
         };
 
@@ -45,7 +45,7 @@ export default function RegisterForm({ onGoLogin }) {
         return () => {
             if (timerId) window.clearTimeout(timerId);
         };
-        }, []);
+    }, []);
 
     const handleChange = (e) => {
         setForm({
@@ -63,8 +63,8 @@ export default function RegisterForm({ onGoLogin }) {
 
         const captchaToken =
             captchaWidgetIdRef.current !== null
-            ? window.grecaptcha?.getResponse(captchaWidgetIdRef.current)
-            : '';
+                ? window.grecaptcha?.getResponse(captchaWidgetIdRef.current)
+                : '';
 
         if (!captchaToken) {
             Swal.fire('Lỗi', 'Please complete captcha.', 'error');
@@ -73,12 +73,12 @@ export default function RegisterForm({ onGoLogin }) {
         }
 
         try {
-            const response = await apiRequest('/register', {
-            method: 'POST',
-            body: JSON.stringify({
-                ...form,
-                'g-recaptcha-response': captchaToken,
-            }),
+            const response = await apiRequest(`/api/V1/${locale}/auth/register`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    ...form,
+                    'g-recaptcha-response': captchaToken,
+                }),
             });
 
             if (captchaWidgetIdRef.current !== null) {

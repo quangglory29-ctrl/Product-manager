@@ -30,3 +30,4 @@ class AuthRouteProtectionTest extends TestCase
     }
 
 }
+

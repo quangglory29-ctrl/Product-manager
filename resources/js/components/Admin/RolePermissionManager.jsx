@@ -18,7 +18,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
         setErrorDetails([]);
 
         try {
-            const response = await apiRequest(`/web-api/V1/${locale}/admin/roles-permissions`);
+            const response = await apiRequest(`/api/V1/${locale}/admin/roles-permissions`);
 
             const rolesData = response.data.roles || [];
             const permissionsData = response.data.permissions || [];
@@ -74,7 +74,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
         setErrorDetails([]);
 
         try {
-            const response = await apiRequest(`/web-api/V1/${locale}/admin/roles/${roleName}/permissions`, {
+            const response = await apiRequest(`/api/V1/${locale}/admin/roles/${roleName}/permissions`, {
                 method: 'PUT',
                 body: JSON.stringify({
                     permissions: selectedPermissions[roleName] || [],
@@ -116,9 +116,9 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
                     <button
                         type="button"
                         onClick={onBack}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
                     >
-                        Back
+                        ← Quay lại danh sách
                     </button>
                 )}
             </div>

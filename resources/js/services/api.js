@@ -1,13 +1,14 @@
 export async function apiRequest(url, options = {}) {
   const isFormData = options.body instanceof FormData;
+  const token = localStorage.getItem('auth_token');
 
   const response = await fetch(url, {
     headers: {
       Accept: 'application/json',
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
-    credentials: 'same-origin',
     ...options,
   });
 

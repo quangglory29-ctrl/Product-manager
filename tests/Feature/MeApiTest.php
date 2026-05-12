@@ -19,7 +19,7 @@ class MeApiTest extends TestCase
 
     public function test_guest_cannot_access_me_api(): void
     {
-        $this->getJson('/me')->assertStatus(401);
+        $this->getJson('/api/V1/vi/auth/me')->assertStatus(401);
     }
 
     public function test_authenticated_user_can_get_profile_with_roles_and_permissions(): void
@@ -30,12 +30,12 @@ class MeApiTest extends TestCase
 
         $user->assignRole('Manager');
 
-        $response = $this->actingAs($user)
-            ->getJson('/me');
+        $response = $this->asApiUser($user)
+            ->getJson('/api/V1/vi/auth/me');
 
         $response->assertStatus(200)
             ->assertJson([
-                'message' => 'Current user retrieved successfully.',
+                'message' => __('auth.user_retrieved'),
                 'data' => [
                     'id' => $user->id,
                     'email' => $user->email,
@@ -53,3 +53,4 @@ class MeApiTest extends TestCase
             ]);
     }
 }
+

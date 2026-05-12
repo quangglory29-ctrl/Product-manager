@@ -35,7 +35,7 @@ export default function App() {
 
     const fetchMe = async () => {
         try {
-            const response = await apiRequest('/me');
+            const response = await apiRequest(`/api/V1/${locale}/auth/me`);
             setUser(response.data);
             setPage('products');
         } catch (error) {
@@ -46,7 +46,7 @@ export default function App() {
 
     const handleLogout = async () => {
         try {
-            const response = await apiRequest('/logout', {
+            const response = await apiRequest(`/api/V1/${locale}/auth/logout`, {
                 method: 'POST',
             });
             Swal.fire({
@@ -59,6 +59,7 @@ export default function App() {
         } catch (error) {
         }
 
+        localStorage.removeItem('auth_token');
         setUser(null);
         setPage('login');
     };
@@ -70,6 +71,7 @@ export default function App() {
                     user={user}
                     onLogout={handleLogout}
                     onGoAdminPermissions={() => setPage('role-permissions')}
+                    onGoProducts={() => setPage('products')}
                 />
             )}
 
@@ -86,12 +88,14 @@ export default function App() {
 
             {!user && page === 'register' && (
                 <RegisterForm
+                    locale={locale}
                     onGoLogin={() => setPage('login')}
                 />
             )}
 
             {!user && page === 'forgot-password' && (
                 <ForgotPasswordForm
+                    locale={locale}
                     onGoLogin={() => setPage('login')}
                     onGoResetPassword={(token) => {
                         setResetToken(token || '');
@@ -102,6 +106,7 @@ export default function App() {
 
             {!user && page === 'reset-password' && (
                 <ResetPasswordForm
+                    locale={locale}
                     token={resetToken}
                     email={resetEmail}
                     onGoLogin={() => setPage('login')}

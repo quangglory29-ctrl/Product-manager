@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
 
-export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
+export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPassword }) {
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
@@ -18,12 +18,12 @@ export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
             if (!captchaRef.current || captchaWidgetIdRef.current !== null) return;
 
             if (!window.grecaptcha || !window.NOCAPTCHA_SITEKEY) {
-            timerId = window.setTimeout(renderCaptcha, 300);
-            return;
+                timerId = window.setTimeout(renderCaptcha, 300);
+                return;
             }
 
             captchaWidgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
-            sitekey: window.NOCAPTCHA_SITEKEY,
+                sitekey: window.NOCAPTCHA_SITEKEY,
             });
         };
 
@@ -53,7 +53,7 @@ export default function ForgotPasswordForm({ onGoLogin, onGoResetPassword }) {
         }
 
         try {
-            const response = await apiRequest('/forgot-password', {
+            const response = await apiRequest(`/api/V1/${locale}/auth/forgot-password`, {
                 method: 'POST',
                 body: JSON.stringify({
                     email,

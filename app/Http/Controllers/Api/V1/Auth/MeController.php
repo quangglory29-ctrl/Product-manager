@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class MeController extends Controller
 {
-    public function show(string $locale, Request $request)
+    public function show(Request $request)
     {
         $user = $request->user();
 

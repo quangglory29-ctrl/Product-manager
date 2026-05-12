@@ -1,10 +1,11 @@
 <?php
 
-use App\Models\Product;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\V1\ProductController;
-use App\Http\Controllers\Api\V1\Admin\UserRoleController;
-use App\Http\Controllers\Api\V1\Admin\RolePermissionController;
+use App\Http\Controllers\Api\V1\Auth\MeController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
@@ -12,26 +13,20 @@ Route::get('/test', function () {
 
 Route::prefix('V1/{locale}')
     ->where(['locale' => 'en|vi'])
-    ->middleware(['setLocale', 'auth'])
+    ->middleware(['setLocale'])
     ->group(function () {
-        Route::get('products', [ProductController::class, 'index'])
-            ->middleware('permission:view products');
+        Route::prefix('auth')->group(function () {
+            Route::post('register', [RegisterController::class, 'store']);
+            Route::get('confirm-email', [RegisterController::class, 'confirmEmail']);
+            Route::post('login', [LoginController::class, 'store']);
+            Route::post('forgot-password', [ForgotPasswordController::class, 'store']);
+            Route::post('reset-password', [ResetPasswordController::class, 'store']);
+        });
 
-        Route::post('products', [ProductController::class, 'store'])
-            ->middleware('permission:create product');
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::get('auth/me', [MeController::class, 'show']);
+            Route::post('auth/logout', [LoginController::class, 'destroy']);
 
-        Route::get('products/{product}', [ProductController::class, 'show'])
-            ->middleware('permission:view products');
-
-        Route::put('products/{product}', [ProductController::class, 'update'])
-            ->middleware('permission:update product');
-
-        Route::delete('products/{product}', [ProductController::class, 'destroy'])
-            ->middleware('permission:delete product');
-        Route::put('admin/users/{user}/role', [UserRoleController::class, 'update'])
-            ->middleware('role:Admin');
-        Route::get('admin/roles-permissions', [RolePermissionController::class, 'index'])
-            ->middleware('role:Admin');
-        Route::put('admin/roles/{role:name}/permissions', [RolePermissionController::class, 'update'])
-            ->middleware('role:Admin');
+            require __DIR__.'/partials/v1_product_admin.php';
+        });
     });

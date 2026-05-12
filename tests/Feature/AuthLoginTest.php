@@ -16,13 +16,16 @@ class AuthLoginTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $response = $this->postJson('/login', [
+        $response = $this->postJson('/api/V1/vi/auth/login', [
             'email' => 'john@example.com',
             'password' => 'Password1',
         ]);
 
-        $response->assertStatus(200);
-        $this->assertAuthenticatedAs($user);
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'message',
+                'data' => ['id', 'name', 'email', 'token'],
+            ]);
     }
 
     public function test_login_fails_with_invalid_credentials(): void
@@ -33,13 +36,12 @@ class AuthLoginTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $response = $this->postJson('/login', [
+        $response = $this->postJson('/api/V1/vi/auth/login', [
             'email' => 'john@example.com',
             'password' => 'WrongPass1',
         ]);
 
         $response->assertStatus(422);
-        $this->assertGuest();
     }
 
     public function test_user_can_logout(): void
@@ -48,11 +50,13 @@ class AuthLoginTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $this->actingAs($user);
+        $this->asApiUser($user);
 
-        $response = $this->postJson('/logout');
+        $response = $this->postJson('/api/V1/vi/auth/logout');
 
         $response->assertStatus(200);
-        $this->assertGuest();
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 }
+

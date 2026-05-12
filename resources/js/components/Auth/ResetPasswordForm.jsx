@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { apiRequest } from '../../services/api';
 import Swal from 'sweetalert2';
 
-export default function ResetPasswordForm({ token = '', email = '', onGoLogin }) {
+export default function ResetPasswordForm({ locale, token = '', email = '', onGoLogin }) {
     const [form, setForm] = useState({
         token,
         email,
@@ -30,7 +30,7 @@ export default function ResetPasswordForm({ token = '', email = '', onGoLogin })
         setLoading(true);
 
         try {
-            const response = await apiRequest('/reset-password', {
+            const response = await apiRequest(`/api/V1/${locale}/auth/reset-password`, {
                 method: 'POST',
                 body: JSON.stringify(form),
             });

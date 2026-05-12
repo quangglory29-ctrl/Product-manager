@@ -35,11 +35,11 @@ class ProductAuthorizationTest extends TestCase
             'currency' => 'VND',
         ]);
 
-        $this->actingAs($admin)
+        $this->asApiUser($admin)
             ->getJson('/api/V1/vi/products')
             ->assertStatus(200);
 
-        $this->actingAs($admin)
+        $this->asApiUser($admin)
             ->postJson('/api/V1/vi/products', [
                 'name' => 'Product B',
                 'code' => 'PRD-AUTH-002',
@@ -49,7 +49,7 @@ class ProductAuthorizationTest extends TestCase
             ])
             ->assertStatus(201);
 
-        $this->actingAs($admin)
+        $this->asApiUser($admin)
             ->putJson("/api/V1/vi/products/{$product->id}", [
                 'name' => 'Product Updated',
                 'code' => 'PRD-AUTH-001',
@@ -59,7 +59,7 @@ class ProductAuthorizationTest extends TestCase
             ])
             ->assertStatus(200);
 
-        $this->actingAs($admin)
+        $this->asApiUser($admin)
             ->deleteJson("/api/V1/vi/products/{$product->id}")
             ->assertStatus(200);
     }
@@ -80,7 +80,7 @@ class ProductAuthorizationTest extends TestCase
             'currency' => 'VND',
         ]);
 
-        $this->actingAs($manager)
+        $this->asApiUser($manager)
             ->deleteJson("/api/V1/vi/products/{$product->id}")
             ->assertStatus(403);
     }
@@ -93,11 +93,11 @@ class ProductAuthorizationTest extends TestCase
 
         $user->assignRole('User');
 
-        $this->actingAs($user)
+        $this->asApiUser($user)
             ->getJson('/api/V1/vi/products')
             ->assertStatus(200);
 
-        $this->actingAs($user)
+        $this->asApiUser($user)
             ->postJson('/api/V1/vi/products', [
                 'name' => 'Product C',
                 'code' => 'PRD-USER-001',
@@ -114,3 +114,5 @@ class ProductAuthorizationTest extends TestCase
             ->assertStatus(401);
     }
 }
+
+

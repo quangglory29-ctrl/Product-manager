@@ -68,7 +68,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
         }
 
         try {
-            await apiRequest('/login', {
+            const response = await apiRequest(`/api/V1/${locale}/auth/login`, {
                 method: 'POST',
                 body: JSON.stringify({
                     email: form.email,
@@ -76,6 +76,8 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                     'g-recaptcha-response': captchaToken,
                 }),
             });
+
+            localStorage.setItem('auth_token', response?.data?.token || '');
 
             if (captchaWidgetIdRef.current !== null) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);

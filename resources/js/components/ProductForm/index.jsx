@@ -3,6 +3,7 @@ import Swal from 'sweetalert2';
 import BasicFields from './BasicFields';
 import ImageUpload from './ImageUpload';
 import DescriptionEditor from './DescriptionEditor';
+import { apiRequest, extractErrorMessages } from '../../services/api';
 
 export default function ProductForm({ isOpen, onClose, product, onSave, locale }) {
     const [formData, setFormData] = useState({
@@ -63,8 +64,6 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
     const handleRemoveImage = () => {
         setImageFile(null);
         setImagePreview(null);
-        // Nếu đang sửa và muốn xoá ảnh cũ, ta có thể cần logic khác ở backend 
-        // nhưng ở đây ta chỉ reset preview ở frontend.
     };
 
     const handleDragOver = (e) => {
@@ -93,30 +92,21 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
         if (imageFile) {
             data.append('image', imageFile);
         } else if (product && !imagePreview) {
-            // Trường hợp người dùng xoá ảnh cũ khi đang sửa
             data.append('remove_image', '1');
         }
 
         const isEdit = !!product;
-        const url = isEdit ? `/web-api/V1/${locale}/products/${product.id}` : `/web-api/V1/${locale}/products`;
+        const url = isEdit ? `/api/V1/${locale}/products/${product.id}` : `/api/V1/${locale}/products`;
 
         if (isEdit) {
             data.append('_method', 'PUT');
         }
 
         try {
-            const response = await fetch(url, {
+            const payload = await apiRequest(url, {
                 method: 'POST',
-                headers: { 'Accept': 'application/json' },
                 body: data
             });
-
-            const payload = await response.json();
-
-            if (!response.ok) {
-                const validationMsg = payload.errors ? Object.values(payload.errors).flat().join('\n') : payload.message;
-                throw new Error(validationMsg || 'Lỗi khi lưu dữ liệu');
-            }
 
             Swal.fire({
                 title: locale === 'vi' ? 'Thành công' : 'Success',
@@ -129,7 +119,12 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
             onSave();
             onClose();
         } catch (err) {
-            Swal.fire('Lỗi', err.message, 'error');
+            const messages = extractErrorMessages(err);
+            Swal.fire({
+                title: 'Lỗi',
+                html: messages.join('<br>'),
+                icon: 'error'
+            });
         } finally {
             setIsSubmitting(false);
         }

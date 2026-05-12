@@ -35,7 +35,7 @@ class RegistrationService
 
             return [
                 'user' => $user,
-                'verification_url' => url('/confirm-email?token=' . $token),
+                'verification_url' => url('/api/V1/vi/auth/confirm-email?token=' . $token),
             ];
         });
     }
