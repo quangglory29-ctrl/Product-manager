@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class RegistrationService
 {
-    public function register(array $data): User
+    public function register(array $data): array
     {
         return DB::transaction(function () use ($data) {
             $user = User::create([
@@ -33,7 +33,10 @@ class RegistrationService
 
             Mail::to($user->email)->send(new ConfirmEmailMail($user, $token));
 
-            return $user;
+            return [
+                'user' => $user,
+                'verification_url' => url('/confirm-email?token=' . $token),
+            ];
         });
     }
 }

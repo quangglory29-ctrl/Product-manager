@@ -18,17 +18,17 @@ class RegisterController extends Controller
         ]);
     }
 
-    public function store(
-        RegisterRequest $request,
-        RegistrationService $registrationService
-    ) {
-        $user = $registrationService->register($request->validated());
+    public function store(RegisterRequest $request,  RegistrationService $registrationService)
+    {
+        $registrationResult = $registrationService->register($request->validated());
+        $user = $registrationResult['user'];
 
         return response()->json([
             'message' => __('auth.register_success'),
             'data' => [
                 'id' => $user->id,
                 'email' => $user->email,
+                'verification_url' => $registrationResult['verification_url'],
             ],
         ], 201);
     }
