@@ -48,7 +48,7 @@ class AuthRegistrationTest extends TestCase
 
         $this->assertDatabaseCount('email_verification_tokens', 1);
 
-        Mail::assertSent(ConfirmEmailMail::class);
+        Mail::assertQueued(ConfirmEmailMail::class);
     }
 
     public function test_register_validates_password_strength_and_confirmation(): void
