@@ -85,17 +85,16 @@ export default function RegisterForm({ locale, onGoLogin }) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
 
-            let successMsg = response.message || 'Register success. Please check your email.';
-            const debugUrl = response.data?.verification_url || response.debug_verification_url;
-
-            if (debugUrl) {
-                successMsg += `<br><br><strong>Link kích hoạt (Debug):</strong><br><a href="${debugUrl}" target="_blank" style="color: #3085d6; word-break: break-all;">${debugUrl}</a>`;
-            }
-
             Swal.fire({
-                title: 'Thành công',
-                html: successMsg,
+                title: locale === 'vi' ? 'Đăng ký thành công!' : 'Registration Successful!',
+                html: locale === 'vi' 
+                    ? `Chúng tôi đã gửi một email xác nhận đến địa chỉ <strong>${form.email}</strong>.<br><br>Vui lòng kiểm tra hộp thư (và cả mục Spam) để kích hoạt tài khoản của bạn.`
+                    : `We have sent a verification email to <strong>${form.email}</strong>.<br><br>Please check your inbox (and Spam folder) to activate your account.`,
                 icon: 'success',
+                confirmButtonText: locale === 'vi' ? 'Đã hiểu' : 'Got it',
+                confirmButtonColor: '#3085d6',
+            }).then(() => {
+                onGoLogin(); // Chuyển về trang login sau khi đăng ký thành công
             });
         } catch (err) {
             const messages = extractErrorMessages(err);

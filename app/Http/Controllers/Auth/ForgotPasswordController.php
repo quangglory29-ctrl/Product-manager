@@ -19,11 +19,6 @@ class ForgotPasswordController extends Controller
                 : __($result['status']),
         ];
 
-        // Chỉ bật ở local/dev để test
-        if (app()->environment('local') && !empty($result['debug_reset_url'])) {
-            $response['debug_reset_url'] = $result['debug_reset_url'];
-        }
-
         return response()->json($response);
     }
 }

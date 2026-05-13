@@ -9,20 +9,23 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class ConfirmEmailMail extends Mailable
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailables\Address;
+
+class ConfirmEmailMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
     public function __construct(
         public User $user,
-        public string $token
+        public string $verificationUrl
     ) {
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Confirm your email',
+            subject: 'Xác nhận địa chỉ Email của bạn',
         );
     }
 

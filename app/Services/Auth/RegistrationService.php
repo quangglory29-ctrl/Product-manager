@@ -34,11 +34,12 @@ class RegistrationService
                 'expires_at' => now()->addHours(24),
             ]);
 
-            Mail::to($user->email)->send(new ConfirmEmailMail($user, $token));
+            $verificationUrl = url('/api/V1/vi/auth/confirm-email?token=' . $token . '&email=' . $user->email);
+            Mail::to($user->email)->send(new ConfirmEmailMail($user, $verificationUrl));
 
             return [
                 'user' => $user,
-                'verification_url' => url('/api/V1/vi/auth/confirm-email?token=' . $token . '&email=' . $user->email),
+                'verification_url' => $verificationUrl,
             ];
         });
     }

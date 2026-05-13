@@ -65,15 +65,16 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
 
-            let successMsg = response.message || 'Reset link sent.';
-            if (response.debug_reset_url) {
-                successMsg += `\nDebug URL: ${response.debug_reset_url}`;
-            }
-
             Swal.fire({
-                title: 'Thành công',
-                text: successMsg,
+                title: locale === 'vi' ? 'Đã gửi yêu cầu!' : 'Request Sent!',
+                html: locale === 'vi'
+                    ? `Một liên kết đặt lại mật khẩu đã được gửi đến <strong>${email}</strong>.<br><br>Vui lòng kiểm tra email của bạn.`
+                    : `A password reset link has been sent to <strong>${email}</strong>.<br><br>Please check your email.`,
                 icon: 'success',
+                confirmButtonText: locale === 'vi' ? 'Đã hiểu' : 'Got it',
+                confirmButtonColor: '#3085d6',
+            }).then(() => {
+                onGoLogin(); // Quay lại trang login
             });
         } catch (err) {
             const messages = extractErrorMessages(err);

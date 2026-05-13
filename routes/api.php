@@ -27,6 +27,6 @@ Route::prefix('V1/{locale}')
             Route::get('auth/me', [MeController::class, 'show']);
             Route::post('auth/logout', [LoginController::class, 'destroy']);
 
-            require __DIR__.'/partials/v1_product_admin.php';
+            require __DIR__ . '/partials/v1_product_admin.php';
         });
     });
