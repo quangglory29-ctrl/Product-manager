@@ -13,6 +13,12 @@ use Tests\TestCase;
 class AuthRegistrationTest extends TestCase
 {
     use RefreshDatabase;
+    
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+    }
 
     public function test_user_can_register_and_receive_confirmation_email(): void
     {
