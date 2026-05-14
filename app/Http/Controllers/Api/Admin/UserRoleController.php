@@ -9,13 +9,16 @@ use App\Services\Authorization\UserRoleService;
 
 class UserRoleController extends Controller
 {
+    public function __construct(private UserRoleService $service)
+    {
+    }
+
     public function update(
         AssignUserRoleRequest $request,
         string $locale,
-        User $user,
-        UserRoleService $service
+        User $user
     ) {
-        $user = $service->assignRole(
+        $user = $this->service->assignRole(
             $user,
             $request->validated()['role']
         );

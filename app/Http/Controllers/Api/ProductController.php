@@ -7,18 +7,21 @@ use App\Http\Requests\Product\StoreProductRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Models\Product;
-use App\Services\ProductImageService;
+use App\Services\Product\ProductImageService;
 use Illuminate\Support\Facades\DB;
 use App\Http\Resources\ProductResource;
+use App\Services\Product\ProductService;
 
 class ProductController extends Controller
 {
     public function __construct(
-        private ProductImageService $productImageService
-    ){}
-    public function index():JsonResponse
+        private ProductImageService $productImageService,
+        private ProductService $productService
+    ) {
+    }
+    public function index(): JsonResponse
     {
-       try{
+        try {
             $products = Product::query()
                 ->latest('id')
                 ->paginate(10);
@@ -36,7 +39,7 @@ class ProductController extends Controller
                 ],
             ], 200);
 
-       } catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'message' => __('products.api.fetch_error'),
                 'error' => $e->getMessage(),
@@ -47,23 +50,23 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProductRequest $request , string $locale):JsonResponse
+    public function store(StoreProductRequest $request, string $locale): JsonResponse
     {
         $newImgPath = null;
 
         DB::beginTransaction();
-        try{
+        try {
             $data = $request->validated();
 
             unset($data['image']);
 
-            if($request->hasFile('image')) {
+            if ($request->hasFile('image')) {
                 $newImgPath = $this->productImageService->store($request->file('image'));
                 $data['image'] = $newImgPath;
             }
 
             if (empty($data['code'])) {
-                $data['code'] = $this->generateUniqueProductCode();
+                $data['code'] = $this->productService->generateUniqueProductCode();
             }
 
             $product = Product::query()->create($data);
@@ -93,10 +96,10 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $locale, Product $product):JsonResponse
+    public function show(string $locale, Product $product): JsonResponse
     {
         return response()->json([
-            'data' => new ProductResource($product), 
+            'data' => new ProductResource($product),
         ], 200);
     }
 
@@ -108,12 +111,12 @@ class ProductController extends Controller
         $newImgPath = null;
         $oldImgPath = $product->image;
         DB::beginTransaction();
-        try{
+        try {
             $data = $request->validated();
 
             unset($data['image']);
 
-            if($request->hasFile('image')) {
+            if ($request->hasFile('image')) {
                 $newImgPath = $this->productImageService->store($request->file('image'));
                 $data['image'] = $newImgPath;
             } elseif ($request->input('remove_image') === '1') {
@@ -131,7 +134,7 @@ class ProductController extends Controller
                     $this->productImageService->delete($oldImgPath);
                 });
             }
-    
+
             DB::commit();
 
             return response()->json([
@@ -155,25 +158,25 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $locale, Product $product):JsonResponse
+    public function destroy(string $locale, Product $product): JsonResponse
     {
         DB::beginTransaction();
         $imgPath = $product->image;
-        try{
+        try {
 
-        $product->delete();
+            $product->delete();
 
-        if ($imgPath !== null) {
-            DB::afterCommit(function () use ($imgPath) {
-                $this->productImageService->delete($imgPath);
-            });
-        }
+            if ($imgPath !== null) {
+                DB::afterCommit(function () use ($imgPath) {
+                    $this->productImageService->delete($imgPath);
+                });
+            }
 
-        DB::commit();
+            DB::commit();
 
-        return response()->json([
-            'message' => __('products.api.deleted'),
-        ], 200);
+            return response()->json([
+                'message' => __('products.api.deleted'),
+            ], 200);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -183,12 +186,5 @@ class ProductController extends Controller
             ], 500);
         }
     }
-    private function generateUniqueProductCode(): string
-    {
-        do {
-            $code = 'PRD-' . strtoupper(bin2hex(random_bytes(4)));
-        } while (Product::where('code', $code)->exists());
 
-        return $code;
-    }
 }

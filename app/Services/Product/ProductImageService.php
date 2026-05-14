@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Product;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -16,11 +16,11 @@ class ProductImageService
     public function store(UploadedFile $file): string
     {
         $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
-        $filename = Str::uuid()->toString().'.'.$extension;
+        $filename = Str::uuid()->toString() . '.' . $extension;
 
         $storedPath = $file->storeAs('', $filename, $this->disk);
 
-        return self::PUBLIC_PREFIX.'/'.$storedPath;
+        return self::PUBLIC_PREFIX . '/' . $storedPath;
     }
     public function delete(?string $path): void
     {
@@ -34,14 +34,14 @@ class ProductImageService
     }
     private function toDiskPath(?string $path): ?string
     {
-        if (! is_string($path) || $path === '') {
+        if (!is_string($path) || $path === '') {
             return null;
         }
 
         $normalizedPath = str_replace('\\', '/', trim($path, '/'));
-        $prefix = self::PUBLIC_PREFIX.'/';
+        $prefix = self::PUBLIC_PREFIX . '/';
 
-        if (! str_starts_with($normalizedPath, $prefix)) {
+        if (!str_starts_with($normalizedPath, $prefix)) {
             return null;
         }
 

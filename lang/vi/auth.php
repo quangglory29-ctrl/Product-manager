@@ -18,5 +18,9 @@ return [
         'token_not_found' => 'Token không tồn tại.',
         'token_used' => 'Token đã được sử dụng.',
         'token_expired' => 'Token đã hết hạn.',
+        'email_not_exists' => 'Tài khoản không tồn tại trong hệ thống.',
+        'recaptcha_required' => 'reCAPTCHA là bắt buộc.',
+        'recaptcha_invalid' => 'Phản hồi reCAPTCHA không hợp lệ.',
     ],
+
 ];

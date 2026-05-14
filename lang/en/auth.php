@@ -18,5 +18,9 @@ return [
         'token_not_found' => 'Token does not exist.',
         'token_used' => 'Token has already been used.',
         'token_expired' => 'Token has expired.',
+        'email_not_exists' => 'The email does not exist in the system.',
+        'recaptcha_required' => 'reCAPTCHA is required.',
+        'recaptcha_invalid' => 'Invalid reCAPTCHA response.',
     ],
+
 ];

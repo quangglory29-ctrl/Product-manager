@@ -11,7 +11,7 @@ class LoginService
     {
         $user = User::query()->where('email', $credentials['email'])->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
             abort(response()->json([
                 'message' => __('auth.errors.invalid_credentials'),
             ], 422));

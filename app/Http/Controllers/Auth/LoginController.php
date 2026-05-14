@@ -9,10 +9,14 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 class LoginController extends Controller
 {
-    public function store(LoginRequest $request, LoginService $loginService): JsonResponse
+    public function __construct(
+        private LoginService $loginService
+    ) {
+    }
+    public function store(LoginRequest $request, ): JsonResponse
     {
-        $user = $loginService->login($request->validated());
-        $token = $loginService->createToken($user);
+        $user = $this->loginService->login($request->validated());
+        $token = $this->loginService->createToken($user);
 
         return response()->json([
             'message' => __('auth.login_success'),
@@ -25,9 +29,9 @@ class LoginController extends Controller
         ]);
     }
 
-    public function destroy(LoginService $loginService): JsonResponse
+    public function destroy(): JsonResponse
     {
-        $loginService->logout(auth()->user());
+        $this->loginService->logout(auth()->user());
 
         return response()->json([
             'message' => __('auth.logout_success'),
