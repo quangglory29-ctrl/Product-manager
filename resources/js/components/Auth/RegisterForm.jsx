@@ -124,7 +124,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label className="mb-1 block text-sm font-medium text-gray-700">
-                            First Name
+                            First Name <span className="text-red-500">*</span>
                         </label>
                         <input
                             name="first_name"
@@ -136,7 +136,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                     <div>
                         <label className="mb-1 block text-sm font-medium text-gray-700">
-                            Last Name
+                            Last Name <span className="text-red-500">*</span>
                         </label>
                         <input
                             name="last_name"
@@ -149,7 +149,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Email
+                        Email <span className="text-red-500">*</span>
                     </label>
                     <input
                         type="email"
@@ -162,7 +162,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Password
+                        Password <span className="text-red-500">*</span>
                     </label>
 
                     <div className="flex gap-2">
@@ -187,7 +187,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Confirm Password
+                        Confirm Password <span className="text-red-500">*</span>
                     </label>
 
                     <div className="flex gap-2">

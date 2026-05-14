@@ -74,7 +74,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Email
+                        Email <span className="text-red-500">*</span>
                     </label>
                     <input
                         name="email"
@@ -87,7 +87,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        New Password
+                        New Password <span className="text-red-500">*</span>
                     </label>
 
                     <div className="flex gap-2">
@@ -112,7 +112,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Confirm Password
+                        Confirm Password <span className="text-red-500">*</span>
                     </label>
 
                     <div className="flex gap-2">

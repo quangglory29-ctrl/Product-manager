@@ -102,7 +102,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Email
+                        Email <span className="text-red-500">*</span>
                     </label>
 
                     <input
