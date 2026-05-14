@@ -82,7 +82,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
             if (captchaWidgetIdRef.current !== null) {
                 window.grecaptcha?.reset(captchaWidgetIdRef.current);
             }
-            
+
             Swal.fire({
                 title: 'Thành công',
                 text: 'Đăng nhập thành công!',

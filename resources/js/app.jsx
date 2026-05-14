@@ -20,6 +20,13 @@ export default function App() {
     const [resetEmail, setResetEmail] = useState('');
 
     useEffect(() => {
+        const handleUnauthorized = () => {
+            setUser(null);
+            setPage('login');
+        };
+
+        window.addEventListener('unauthorized', handleUnauthorized);
+
         const match = window.location.pathname.match(/^\/reset-password\/([^/]+)$/);
 
         if (match) {
@@ -31,6 +38,10 @@ export default function App() {
         }
 
         fetchMe();
+
+        return () => {
+            window.removeEventListener('unauthorized', handleUnauthorized);
+        };
     }, []);
 
     const fetchMe = async () => {

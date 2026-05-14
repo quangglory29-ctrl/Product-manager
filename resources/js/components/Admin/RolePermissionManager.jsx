@@ -34,12 +34,14 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
 
             setSelectedPermissions(initialSelected);
         } catch (err) {
-            const messages = extractErrorMessages(err);
-            Swal.fire({
-                title: 'Lỗi',
-                html: messages.join('<br>'),
-                icon: 'error'
-            });
+            if (err.status !== 401) {
+                const messages = extractErrorMessages(err);
+                Swal.fire({
+                    title: 'Lỗi',
+                    html: messages.join('<br>'),
+                    icon: 'error'
+                });
+            }
         } finally {
             setLoading(false);
         }
@@ -90,12 +92,14 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
             });
             await fetchRolesPermissions();
         } catch (err) {
-            const messages = extractErrorMessages(err);
-            Swal.fire({
-                title: 'Lỗi',
-                html: messages.join('<br>'),
-                icon: 'error'
-            });
+            if (err.status !== 401) {
+                const messages = extractErrorMessages(err);
+                Swal.fire({
+                    title: 'Lỗi',
+                    html: messages.join('<br>'),
+                    icon: 'error'
+                });
+            }
         } finally {
             setSavingRole('');
         }

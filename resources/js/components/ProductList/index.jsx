@@ -35,11 +35,13 @@ export default function ProductList() {
             setProducts(data.data || []);
             setPagination(data.pagination || {});
         } catch (err) {
-            Swal.fire({
-                title: 'Lỗi',
-                text: err.message,
-                icon: 'error'
-            });
+            if (err.status !== 401) {
+                Swal.fire({
+                    title: 'Lỗi',
+                    text: err.message,
+                    icon: 'error'
+                });
+            }
         } finally {
             setLoading(false);
         }

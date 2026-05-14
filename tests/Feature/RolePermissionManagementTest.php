@@ -20,7 +20,7 @@ class RolePermissionManagementTest extends TestCase
 
     public function test_admin_can_get_roles_and_permissions(): void
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 
@@ -44,7 +44,7 @@ class RolePermissionManagementTest extends TestCase
 
     public function test_admin_can_sync_permissions_for_role(): void
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 
@@ -87,7 +87,7 @@ class RolePermissionManagementTest extends TestCase
 
     public function test_sync_permissions_requires_existing_permission_names(): void
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 

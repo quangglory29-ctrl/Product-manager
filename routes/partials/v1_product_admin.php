@@ -24,11 +24,11 @@ Route::delete('products/{product}', [ProductController::class, 'destroy'])
     ->middleware('permission:delete product');
 
 Route::put('admin/users/{user}/role', [UserRoleController::class, 'update'])
-    ->middleware('role:Admin');
+    ->middleware('admin');
 
 Route::get('admin/roles-permissions', [RolePermissionController::class, 'index'])
-    ->middleware('role:Admin');
+    ->middleware('admin');
 
 Route::put('admin/roles/{role:name}/permissions', [RolePermissionController::class, 'update'])
-    ->middleware('role:Admin');
+    ->middleware('admin');
 

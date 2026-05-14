@@ -20,7 +20,7 @@ class UserRoleAssignmentTest extends TestCase
 
     public function test_admin_can_assign_role_to_user(): void
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 
@@ -69,7 +69,7 @@ class UserRoleAssignmentTest extends TestCase
 
     public function test_assign_role_requires_existing_role(): void
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 

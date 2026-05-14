@@ -19,9 +19,34 @@ class ProductAuthorizationTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
+    public function test_is_admin_user_has_all_permissions_without_roles(): void
+    {
+        // User with is_admin = true but NO roles assigned
+        $admin = User::factory()->admin()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $product = Product::create([
+            'name' => 'Product A',
+            'code' => 'PRD-SUPER-001',
+            'price' => 100000,
+            'color' => 'Red',
+            'currency' => 'VND',
+        ]);
+
+        // Should still be able to perform all actions due to Gate::before
+        $this->asApiUser($admin)
+            ->getJson('/api/vi/products')
+            ->assertStatus(200);
+
+        $this->asApiUser($admin)
+            ->deleteJson("/api/vi/products/{$product->id}")
+            ->assertStatus(200);
+    }
+
     public function test_admin_can_create_update_delete_and_view_products(): void
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 

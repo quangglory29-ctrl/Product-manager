@@ -134,13 +134,6 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
                 >
                     Back to Login
                 </button>
-
-                <button
-                    onClick={() => onGoResetPassword('')}
-                    className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
-                >
-                    Go to Reset Form
-                </button>
             </div>
         </div>
     );

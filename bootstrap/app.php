@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'setLocale' => App\Http\Middleware\SetLocale::class,
             'permission' => Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role' => Spatie\Permission\Middleware\RoleMiddleware::class,
+            'admin' => App\Http\Middleware\AdminMiddleware::class,
         ]);
 
     })

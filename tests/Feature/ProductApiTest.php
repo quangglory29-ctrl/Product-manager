@@ -228,7 +228,7 @@ class ProductApiTest extends TestCase
 
         $this->seed(RolePermissionSeeder::class);
 
-        $this->admin = User::factory()->create([
+        $this->admin = User::factory()->admin()->create([
             'email_verified_at' => now(),
         ]);
 

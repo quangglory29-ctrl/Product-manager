@@ -18,6 +18,11 @@ export async function apiRequest(url, options = {}) {
     : {};
 
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem('auth_token');
+      window.dispatchEvent(new Event('unauthorized'));
+    }
+
     throw {
       status: response.status,
       message: data.message || `Request failed with status ${response.status}.`,
