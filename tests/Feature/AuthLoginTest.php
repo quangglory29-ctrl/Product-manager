@@ -16,7 +16,7 @@ class AuthLoginTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $response = $this->postJson('/api/V1/vi/auth/login', [
+        $response = $this->postJson('/api/vi/auth/login', [
             'email' => 'john@example.com',
             'password' => 'Password1',
         ]);
@@ -36,7 +36,7 @@ class AuthLoginTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $response = $this->postJson('/api/V1/vi/auth/login', [
+        $response = $this->postJson('/api/vi/auth/login', [
             'email' => 'john@example.com',
             'password' => 'WrongPass1',
         ]);
@@ -52,7 +52,7 @@ class AuthLoginTest extends TestCase
 
         $this->asApiUser($user);
 
-        $response = $this->postJson('/api/V1/vi/auth/logout');
+        $response = $this->postJson('/api/vi/auth/logout');
 
         $response->assertStatus(200);
 

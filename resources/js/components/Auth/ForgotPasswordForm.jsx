@@ -53,7 +53,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
         }
 
         try {
-            const response = await apiRequest(`/api/V1/${locale}/auth/forgot-password`, {
+            const response = await apiRequest(`/api/${locale}/auth/forgot-password`, {
                 method: 'POST',
                 body: JSON.stringify({
                     email,

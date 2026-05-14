@@ -27,7 +27,7 @@ class RolePermissionManagementTest extends TestCase
         $admin->assignRole('Admin');
 
         $response = $this->asApiUser($admin)
-            ->getJson('/api/V1/vi/admin/roles-permissions');
+            ->getJson('/api/vi/admin/roles-permissions');
 
         $response->assertStatus(200)
             ->assertJson([
@@ -51,7 +51,7 @@ class RolePermissionManagementTest extends TestCase
         $admin->assignRole('Admin');
 
         $response = $this->asApiUser($admin)
-            ->putJson('/api/V1/vi/admin/roles/Manager/permissions', [
+            ->putJson('/api/vi/admin/roles/Manager/permissions', [
                 'permissions' => [
                     'view products',
                     'create product',
@@ -80,7 +80,7 @@ class RolePermissionManagementTest extends TestCase
         $manager->assignRole('Manager');
 
         $response = $this->asApiUser($manager)
-            ->getJson('/api/V1/vi/admin/roles-permissions');
+            ->getJson('/api/vi/admin/roles-permissions');
 
         $response->assertStatus(403);
     }
@@ -94,7 +94,7 @@ class RolePermissionManagementTest extends TestCase
         $admin->assignRole('Admin');
 
         $response = $this->asApiUser($admin)
-            ->putJson('/api/V1/vi/admin/roles/Manager/permissions', [
+            ->putJson('/api/vi/admin/roles/Manager/permissions', [
                 'permissions' => [
                     'not-exist-permission',
                 ],

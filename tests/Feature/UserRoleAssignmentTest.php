@@ -31,7 +31,7 @@ class UserRoleAssignmentTest extends TestCase
         $admin->assignRole('Admin');
 
         $response = $this->asApiUser($admin)
-            ->putJson("/api/V1/vi/admin/users/{$targetUser->id}/role", [
+            ->putJson("/api/vi/admin/users/{$targetUser->id}/role", [
                 'role' => 'Manager',
             ]);
 
@@ -60,7 +60,7 @@ class UserRoleAssignmentTest extends TestCase
         $manager->assignRole('Manager');
 
         $response = $this->asApiUser($manager)
-            ->putJson("/api/V1/vi/admin/users/{$targetUser->id}/role", [
+            ->putJson("/api/vi/admin/users/{$targetUser->id}/role", [
                 'role' => 'Admin',
             ]);
 
@@ -80,7 +80,7 @@ class UserRoleAssignmentTest extends TestCase
         $admin->assignRole('Admin');
 
         $response = $this->asApiUser($admin)
-            ->putJson("/api/V1/vi/admin/users/{$targetUser->id}/role", [
+            ->putJson("/api/vi/admin/users/{$targetUser->id}/role", [
                 'role' => 'UnknownRole',
             ]);
 

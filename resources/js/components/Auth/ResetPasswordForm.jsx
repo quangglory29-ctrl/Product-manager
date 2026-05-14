@@ -30,7 +30,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
         setLoading(true);
 
         try {
-            const response = await apiRequest(`/api/V1/${locale}/auth/reset-password`, {
+            const response = await apiRequest(`/api/${locale}/auth/reset-password`, {
                 method: 'POST',
                 body: JSON.stringify(form),
             });
@@ -103,8 +103,9 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                            title={showPassword ? 'Hide password' : 'Show password'}
                         >
-                            {showPassword ? 'Hide' : 'Show'}
+                            <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
                 </div>
@@ -129,8 +130,9 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                                 setShowConfirmPassword(!showConfirmPassword)
                             }
                             className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                            title={showConfirmPassword ? 'Hide password' : 'Show password'}
                         >
-                            {showConfirmPassword ? 'Hide' : 'Show'}
+                            <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
                 </div>

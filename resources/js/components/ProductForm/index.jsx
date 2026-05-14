@@ -96,7 +96,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
         }
 
         const isEdit = !!product;
-        const url = isEdit ? `/api/V1/${locale}/products/${product.id}` : `/api/V1/${locale}/products`;
+        const url = isEdit ? `/api/${locale}/products/${product.id}` : `/api/${locale}/products`;
 
         if (isEdit) {
             data.append('_method', 'PUT');

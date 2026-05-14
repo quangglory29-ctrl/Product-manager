@@ -32,7 +32,7 @@ class AuthRegistrationTest extends TestCase
             'password_confirmation' => 'Password1',
         ];
 
-        $response = $this->postJson('/api/V1/vi/auth/register', $payload);
+        $response = $this->postJson('/api/vi/auth/register', $payload);
 
         $response->assertStatus(201)
             ->assertJsonStructure([
@@ -61,7 +61,7 @@ class AuthRegistrationTest extends TestCase
             'password_confirmation' => 'different',
         ];
 
-        $response = $this->postJson('/api/V1/vi/auth/register', $payload);
+        $response = $this->postJson('/api/vi/auth/register', $payload);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['password']);
@@ -80,7 +80,7 @@ class AuthRegistrationTest extends TestCase
             'used_at' => null,
         ]);
 
-        $response = $this->getJson('/api/V1/vi/auth/confirm-email?token='.$token->token);
+        $response = $this->getJson('/api/vi/auth/confirm-email?token='.$token->token);
 
         $response->assertStatus(200)
             ->assertJson([
@@ -93,7 +93,7 @@ class AuthRegistrationTest extends TestCase
 
     public function test_confirm_email_fails_with_invalid_token(): void
     {
-        $response = $this->getJson('/api/V1/vi/auth/confirm-email?token=not-exist-token');
+        $response = $this->getJson('/api/vi/auth/confirm-email?token=not-exist-token');
 
         $response->assertStatus(422)
             ->assertJson([
@@ -116,7 +116,7 @@ class AuthRegistrationTest extends TestCase
             'used_at' => null,
         ]);
 
-        $response = $this->getJson('/api/V1/vi/auth/confirm-email?token='.$token->token);
+        $response = $this->getJson('/api/vi/auth/confirm-email?token='.$token->token);
 
         $response->assertStatus(422)
             ->assertJson([

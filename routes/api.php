@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\V1\Auth\MeController;
+use App\Http\Controllers\Api\Auth\MeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -11,7 +11,7 @@ Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
 });
 
-Route::prefix('V1/{locale}')
+Route::prefix('{locale}')
     ->where(['locale' => 'en|vi'])
     ->middleware(['setLocale'])
     ->group(function () {

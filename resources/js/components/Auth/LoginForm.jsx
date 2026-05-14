@@ -68,7 +68,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
         }
 
         try {
-            const response = await apiRequest(`/api/V1/${locale}/auth/login`, {
+            const response = await apiRequest(`/api/${locale}/auth/login`, {
                 method: 'POST',
                 body: JSON.stringify({
                     email: form.email,
@@ -147,8 +147,9 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                            title={showPassword ? 'Hide password' : 'Show password'}
                         >
-                            {showPassword ? 'Hide' : 'Show'}
+                            <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
                 </div>

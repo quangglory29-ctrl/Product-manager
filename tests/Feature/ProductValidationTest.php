@@ -13,7 +13,7 @@ class ProductValidationTest extends TestCase
 
     public function test_name_is_required(): void
     {
-        $response = $this->asApiUser($this->admin)->postJson('/api/V1/vi/products', [
+        $response = $this->asApiUser($this->admin)->postJson('/api/vi/products', [
             'price' => 100000,
             'color' => 'Red',
             'currency' => 'VND',
@@ -25,7 +25,7 @@ class ProductValidationTest extends TestCase
 
     public function test_price_is_required(): void
     {
-        $response = $this->asApiUser($this->admin)->postJson('/api/V1/vi/products', [
+        $response = $this->asApiUser($this->admin)->postJson('/api/vi/products', [
             'name' => 'Sản phẩm test',
             'color' => 'Red',
             'currency' => 'VND',
@@ -37,7 +37,7 @@ class ProductValidationTest extends TestCase
 
     public function test_price_must_be_at_least_zero(): void
     {
-        $response = $this->asApiUser($this->admin)->postJson('/api/V1/vi/products', [
+        $response = $this->asApiUser($this->admin)->postJson('/api/vi/products', [
             'name' => 'Sản phẩm test',
             'price' => -10,
             'color' => 'Red',
@@ -50,7 +50,7 @@ class ProductValidationTest extends TestCase
 
     public function test_color_is_required(): void
     {
-        $response = $this->asApiUser($this->admin)->postJson('/api/V1/vi/products', [
+        $response = $this->asApiUser($this->admin)->postJson('/api/vi/products', [
             'name' => 'Sản phẩm test',
             'price' => 100000,
             'currency' => 'VND',
@@ -62,7 +62,7 @@ class ProductValidationTest extends TestCase
 
     public function test_currency_must_be_valid(): void
     {
-        $response = $this->asApiUser($this->admin)->postJson('/api/V1/vi/products', [
+        $response = $this->asApiUser($this->admin)->postJson('/api/vi/products', [
             'name' => 'Sản phẩm test',
             'price' => 100000,
             'color' => 'Red',

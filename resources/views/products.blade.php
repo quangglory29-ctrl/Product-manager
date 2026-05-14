@@ -9,6 +9,7 @@
         window.NOCAPTCHA_SITEKEY = "{{ config('captcha.sitekey') }}";
     </script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <!-- Load Vite và file app.jsx của React -->
     @viteReactRefresh
     @vite('resources/js/app.jsx')

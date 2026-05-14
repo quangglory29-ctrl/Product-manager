@@ -36,11 +36,11 @@ class ProductAuthorizationTest extends TestCase
         ]);
 
         $this->asApiUser($admin)
-            ->getJson('/api/V1/vi/products')
+            ->getJson('/api/vi/products')
             ->assertStatus(200);
 
         $this->asApiUser($admin)
-            ->postJson('/api/V1/vi/products', [
+            ->postJson('/api/vi/products', [
                 'name' => 'Product B',
                 'code' => 'PRD-AUTH-002',
                 'price' => 200000,
@@ -50,7 +50,7 @@ class ProductAuthorizationTest extends TestCase
             ->assertStatus(201);
 
         $this->asApiUser($admin)
-            ->putJson("/api/V1/vi/products/{$product->id}", [
+            ->putJson("/api/vi/products/{$product->id}", [
                 'name' => 'Product Updated',
                 'code' => 'PRD-AUTH-001',
                 'price' => 150000,
@@ -60,7 +60,7 @@ class ProductAuthorizationTest extends TestCase
             ->assertStatus(200);
 
         $this->asApiUser($admin)
-            ->deleteJson("/api/V1/vi/products/{$product->id}")
+            ->deleteJson("/api/vi/products/{$product->id}")
             ->assertStatus(200);
     }
 
@@ -81,7 +81,7 @@ class ProductAuthorizationTest extends TestCase
         ]);
 
         $this->asApiUser($manager)
-            ->deleteJson("/api/V1/vi/products/{$product->id}")
+            ->deleteJson("/api/vi/products/{$product->id}")
             ->assertStatus(403);
     }
 
@@ -94,11 +94,11 @@ class ProductAuthorizationTest extends TestCase
         $user->assignRole('User');
 
         $this->asApiUser($user)
-            ->getJson('/api/V1/vi/products')
+            ->getJson('/api/vi/products')
             ->assertStatus(200);
 
         $this->asApiUser($user)
-            ->postJson('/api/V1/vi/products', [
+            ->postJson('/api/vi/products', [
                 'name' => 'Product C',
                 'code' => 'PRD-USER-001',
                 'price' => 100000,
@@ -110,7 +110,7 @@ class ProductAuthorizationTest extends TestCase
 
     public function test_guest_cannot_access_product_api(): void
     {
-        $this->getJson('/api/V1/vi/products')
+        $this->getJson('/api/vi/products')
             ->assertStatus(401);
     }
 }

@@ -18,7 +18,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
         setErrorDetails([]);
 
         try {
-            const response = await apiRequest(`/api/V1/${locale}/admin/roles-permissions`);
+            const response = await apiRequest(`/api/${locale}/admin/roles-permissions`);
 
             const rolesData = response.data.roles || [];
             const permissionsData = response.data.permissions || [];
@@ -74,7 +74,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
         setErrorDetails([]);
 
         try {
-            const response = await apiRequest(`/api/V1/${locale}/admin/roles/${roleName}/permissions`, {
+            const response = await apiRequest(`/api/${locale}/admin/roles/${roleName}/permissions`, {
                 method: 'PUT',
                 body: JSON.stringify({
                     permissions: selectedPermissions[roleName] || [],

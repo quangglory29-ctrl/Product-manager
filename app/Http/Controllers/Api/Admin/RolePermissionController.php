@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SyncRolePermissionsRequest;
@@ -9,21 +9,25 @@ use Spatie\Permission\Models\Role;
 
 class RolePermissionController extends Controller
 {
-    public function index(string $locale, RolePermissionService $service)
+    public function __construct(
+        private readonly RolePermissionService $service
+    ) {
+    }
+
+    public function index(string $locale)
     {
         return response()->json([
             'message' => __('admin.roles_retrieved'),
-            'data' => $service->getAll(),
+            'data' => $this->service->getAll(),
         ]);
     }
 
     public function update(
         SyncRolePermissionsRequest $request,
         string $locale,
-        Role $role,
-        RolePermissionService $service
+        Role $role
     ) {
-        $role = $service->syncPermissions(
+        $role = $this->service->syncPermissions(
             $role,
             $request->validated()['permissions']
         );

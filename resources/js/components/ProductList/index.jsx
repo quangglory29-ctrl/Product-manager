@@ -30,7 +30,7 @@ export default function ProductList() {
         setError(null);
 
         try {
-            const data = await apiRequest(`/api/V1/${locale}/products?page=${page}`);
+            const data = await apiRequest(`/api/${locale}/products?page=${page}`);
 
             setProducts(data.data || []);
             setPagination(data.pagination || {});
@@ -66,7 +66,7 @@ export default function ProductList() {
         if (!result.isConfirmed) return;
 
         try {
-            const payload = await apiRequest(`/api/V1/${locale}/products/${id}`, {
+            const payload = await apiRequest(`/api/${locale}/products/${id}`, {
                 method: 'DELETE',
             });
 

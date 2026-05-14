@@ -22,7 +22,7 @@ class AuthForgotResetPasswordTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $response = $this->postJson('/api/V1/vi/auth/forgot-password', [
+        $response = $this->postJson('/api/vi/auth/forgot-password', [
             'email' => 'john@example.com',
         ]);
 
@@ -34,7 +34,7 @@ class AuthForgotResetPasswordTest extends TestCase
 
     public function test_forgot_password_validates_email_format(): void
     {
-        $response = $this->postJson('/api/V1/vi/auth/forgot-password', [
+        $response = $this->postJson('/api/vi/auth/forgot-password', [
             'email' => 'not-an-email',
         ]);
 
@@ -52,7 +52,7 @@ class AuthForgotResetPasswordTest extends TestCase
 
         $token = Password::broker()->createToken($user);
 
-        $response = $this->postJson('/api/V1/vi/auth/reset-password', [
+        $response = $this->postJson('/api/vi/auth/reset-password', [
             'token' => $token,
             'email' => 'john@example.com',
             'password' => 'NewPassword1',
@@ -75,7 +75,7 @@ class AuthForgotResetPasswordTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $response = $this->postJson('/api/V1/vi/auth/reset-password', [
+        $response = $this->postJson('/api/vi/auth/reset-password', [
             'token' => 'invalid-token',
             'email' => 'john@example.com',
             'password' => 'NewPassword1',

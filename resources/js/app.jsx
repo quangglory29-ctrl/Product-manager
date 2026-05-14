@@ -35,7 +35,7 @@ export default function App() {
 
     const fetchMe = async () => {
         try {
-            const response = await apiRequest(`/api/V1/${locale}/auth/me`);
+            const response = await apiRequest(`/api/${locale}/auth/me`);
             setUser(response.data);
             setPage('products');
         } catch (error) {
@@ -46,7 +46,7 @@ export default function App() {
 
     const handleLogout = async () => {
         try {
-            const response = await apiRequest(`/api/V1/${locale}/auth/logout`, {
+            const response = await apiRequest(`/api/${locale}/auth/logout`, {
                 method: 'POST',
             });
             Swal.fire({

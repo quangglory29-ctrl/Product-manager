@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class RegistrationService
 {
-    public function register(array $data): array
+    public function register(array $data): User
     {
         return DB::transaction(function () use ($data) {
             $user = User::create([
@@ -37,10 +37,7 @@ class RegistrationService
             $verificationUrl = url('/api/V1/vi/auth/confirm-email?token=' . $token . '&email=' . $user->email);
             Mail::to($user->email)->send(new ConfirmEmailMail($user, $verificationUrl));
 
-            return [
-                'user' => $user,
-                'verification_url' => $verificationUrl,
-            ];
+            return $user;
         });
     }
 }
