@@ -90,19 +90,19 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                         New Password <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex gap-2">
+                    <div className="relative">
                         <input
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={form.password}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                             title={showPassword ? 'Hide password' : 'Show password'}
                         >
                             <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
@@ -115,13 +115,13 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                         Confirm Password <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex gap-2">
+                    <div className="relative">
                         <input
                             type={showConfirmPassword ? 'text' : 'password'}
                             name="password_confirmation"
                             value={form.password_confirmation}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 
                         <button
@@ -129,7 +129,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                             onClick={() =>
                                 setShowConfirmPassword(!showConfirmPassword)
                             }
-                            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                             title={showConfirmPassword ? 'Hide password' : 'Show password'}
                         >
                             <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>

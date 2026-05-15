@@ -11,6 +11,12 @@ use Illuminate\Http\Request;
 
 class RegisterController extends Controller
 {
+    public function __construct(
+        private RegistrationService $registrationService,
+        private EmailVerificationService $emailVerificationService
+    ) {
+    }
+
     public function create()
     {
         return response()->json([
@@ -18,9 +24,9 @@ class RegisterController extends Controller
         ]);
     }
 
-    public function store(RegisterRequest $request, RegistrationService $registrationService)
+    public function store(RegisterRequest $request)
     {
-        $user = $registrationService->register($request->validated());
+        $user = $this->registrationService->register($request->validated());
         return response()->json([
             'message' => __('auth.register_success'),
             'data' => [
@@ -30,12 +36,10 @@ class RegisterController extends Controller
         ], 201);
     }
 
-    public function confirmEmail(
-        Request $request,
-        EmailVerificationService $emailVerificationService
-    ) {
+    public function confirmEmail(Request $request)
+    {
         try {
-            $emailVerificationService->verify($request->query('token'));
+            $this->emailVerificationService->verify($request->query('token'));
 
             return response()->json([
                 'message' => __('auth.email_confirmed'),

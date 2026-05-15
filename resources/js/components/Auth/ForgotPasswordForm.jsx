@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
+import Captcha from '../Common/Captcha';
 
 export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPassword }) {
     const [email, setEmail] = useState('');
@@ -9,30 +10,8 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
     const [loading, setLoading] = useState(false);
     const [errorDetails, setErrorDetails] = useState([]);
     const captchaRef = useRef(null);
-    const captchaWidgetIdRef = useRef(null);
 
-    useEffect(() => {
-        let timerId;
 
-        const renderCaptcha = () => {
-            if (!captchaRef.current || captchaWidgetIdRef.current !== null) return;
-
-            if (!window.grecaptcha || !window.NOCAPTCHA_SITEKEY) {
-                timerId = window.setTimeout(renderCaptcha, 300);
-                return;
-            }
-
-            captchaWidgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
-                sitekey: window.NOCAPTCHA_SITEKEY,
-            });
-        };
-
-        renderCaptcha();
-
-        return () => {
-            if (timerId) window.clearTimeout(timerId);
-        };
-    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -41,10 +20,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
         setLoading(true);
         setErrorDetails([]);
 
-        const captchaToken =
-            captchaWidgetIdRef.current !== null
-                ? window.grecaptcha?.getResponse(captchaWidgetIdRef.current)
-                : '';
+        const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
             Swal.fire('Lỗi', 'Please complete captcha.', 'error');
@@ -61,9 +37,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
                 }),
             });
 
-            if (captchaWidgetIdRef.current !== null) {
-                window.grecaptcha?.reset(captchaWidgetIdRef.current);
-            }
+            captchaRef.current?.reset();
 
             Swal.fire({
                 title: locale === 'vi' ? 'Đã gửi yêu cầu!' : 'Request Sent!',
@@ -84,9 +58,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
                 icon: 'error'
             });
 
-            if (captchaWidgetIdRef.current !== null) {
-                window.grecaptcha?.reset(captchaWidgetIdRef.current);
-            }
+            captchaRef.current?.reset();
         } finally {
             setLoading(false);
         }
@@ -113,7 +85,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, onGoResetPasswor
                     />
                 </div>
 
-                <div ref={captchaRef} style={{ marginBottom: '16px' }}></div>
+                <Captcha ref={captchaRef} />
 
                 <button
                     type="submit"

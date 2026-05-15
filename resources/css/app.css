@@ -10,3 +10,9 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Hide browser's default password reveal button (Edge/IE) */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}

@@ -34,7 +34,7 @@ class RegistrationService
                 'expires_at' => now()->addHours(24),
             ]);
 
-            $verificationUrl = url('/api/V1/vi/auth/confirm-email?token=' . $token . '&email=' . $user->email);
+            $verificationUrl = url('/api/vi/auth/confirm-email?token=' . $token . '&email=' . $user->email);
             Mail::to($user->email)->send(new ConfirmEmailMail($user, $verificationUrl));
 
             return $user;

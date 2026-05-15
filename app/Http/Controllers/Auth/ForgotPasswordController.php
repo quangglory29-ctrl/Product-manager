@@ -9,9 +9,14 @@ use Illuminate\Support\Facades\Password;
 
 class ForgotPasswordController extends Controller
 {
-    public function store(ForgotPasswordRequest $request, ForgotPasswordService $service)
+    public function __construct(
+        private ForgotPasswordService $forgotPasswordService
+    ) {
+    }
+
+    public function store(ForgotPasswordRequest $request)
     {
-        $result = $service->sendResetLink($request->validated()['email']);
+        $result = $this->forgotPasswordService->sendResetLink($request->validated()['email']);
 
         $response = [
             'message' => $result['status'] === Password::RESET_LINK_SENT

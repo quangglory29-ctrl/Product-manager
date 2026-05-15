@@ -9,9 +9,14 @@ use Illuminate\Support\Facades\Password;
 
 class ResetPasswordController extends Controller
 {
-    public function store(ResetPasswordRequest $request, ResetPasswordService $service)
+    public function __construct(
+        private ResetPasswordService $resetPasswordService
+    ) {
+    }
+
+    public function store(ResetPasswordRequest $request)
     {
-        $status = $service->reset($request->validated());
+        $status = $this->resetPasswordService->reset($request->validated());
 
         if ($status !== Password::PASSWORD_RESET) {
             return response()->json([

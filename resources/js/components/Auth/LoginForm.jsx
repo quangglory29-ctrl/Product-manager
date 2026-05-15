@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
+import Captcha from '../Common/Captcha';
 
 export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoForgotPassword }) {
     const [form, setForm] = useState({
@@ -14,34 +15,8 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
-    const captchaWidgetIdRef = useRef(null);
 
-    useEffect(() => {
-        let timerId;
 
-        const renderCaptcha = () => {
-            if (!captchaRef.current || captchaWidgetIdRef.current !== null) {
-                return;
-            }
-
-            if (!window.grecaptcha || !window.NOCAPTCHA_SITEKEY) {
-                timerId = window.setTimeout(renderCaptcha, 300);
-                return;
-            }
-
-            captchaWidgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
-                sitekey: window.NOCAPTCHA_SITEKEY,
-            });
-        };
-
-        renderCaptcha();
-
-        return () => {
-            if (timerId) {
-                window.clearTimeout(timerId);
-            }
-        };
-    }, []);
 
     const handleChange = (e) => {
         setForm({
@@ -57,9 +32,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
         setSuccess('');
         setLoading(true);
 
-        const captchaToken = captchaWidgetIdRef.current !== null
-            ? window.grecaptcha?.getResponse(captchaWidgetIdRef.current)
-            : '';
+        const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
             Swal.fire('Lỗi', 'Please complete captcha.', 'error');
@@ -79,9 +52,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
 
             localStorage.setItem('auth_token', response?.data?.token || '');
 
-            if (captchaWidgetIdRef.current !== null) {
-                window.grecaptcha?.reset(captchaWidgetIdRef.current);
-            }
+            captchaRef.current?.reset();
 
             Swal.fire({
                 title: 'Thành công',
@@ -99,9 +70,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                 html: messages.join('<br>'),
                 icon: 'error'
             });
-            if (captchaWidgetIdRef.current !== null) {
-                window.grecaptcha?.reset(captchaWidgetIdRef.current);
-            }
+            captchaRef.current?.reset();
         } finally {
             setLoading(false);
         }
@@ -134,26 +103,26 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                         Password <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex gap-2">
+                    <div className="relative">
                         <input
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={form.password}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-100"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                             title={showPassword ? 'Hide password' : 'Show password'}
                         >
                             <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
                 </div>
-                <div ref={captchaRef} style={{ marginBottom: '16px' }}></div>
+                <Captcha ref={captchaRef} />
 
                 <button
                     type="submit"
