@@ -29,8 +29,8 @@ export default function Pagination({ pagination, currentPage, onPageChange, t })
                         key={i + 1}
                         onClick={() => onPageChange(i + 1)}
                         className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${currentPage === i + 1
-                                ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                            ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
                             }`}
                     >
                         {i + 1}
@@ -47,4 +47,4 @@ export default function Pagination({ pagination, currentPage, onPageChange, t })
             </div>
         </div>
     );
-}
+}

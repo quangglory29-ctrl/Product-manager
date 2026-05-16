@@ -43,7 +43,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                 timer: 1500,
                 showConfirmButton: false
             });
-            
+
             setTimeout(() => onGoLogin(), 1500);
         } catch (err) {
             Swal.fire(t('common.error'), err.message || 'Reset password failed.', 'error');
