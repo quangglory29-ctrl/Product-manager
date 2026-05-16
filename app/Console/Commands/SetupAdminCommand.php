@@ -66,29 +66,34 @@ class SetupAdminCommand extends Command
         $this->line('Permissions synced to roles.');
 
         // 5. Create or update Admin User
-        $user = User::where('email', $email)->first();
+        $user = User::firstOrNew(['email' => $email]);
+        $isNewUser = ! $user->exists;
 
-        if ($user) {
-            $user->update([
-                'password' => Hash::make($password),
-                'is_admin' => true,
-            ]);
-            $this->info("User {$email} updated to Admin.");
-        } else {
-            $user = User::create([
+        $payload = [
+            'password' => Hash::make($password),
+            'is_admin' => true,
+            'email_verified_at' => now(),
+        ];
+
+        if ($isNewUser) {
+            $payload = array_merge($payload, [
                 'name' => 'Administrator',
                 'first_name' => 'System',
                 'last_name' => 'Admin',
-                'email' => $email,
-                'password' => Hash::make($password),
-                'is_admin' => true,
-                'email_verified_at' => now(),
             ]);
-            $this->info("New Admin user created: {$email}");
         }
 
-        // Optional: Also assign Admin role to the user for compatibility
-        $user->assignRole('Admin');
+        $user->forceFill($payload);
+        $user->save();
+
+        if ($isNewUser) {
+            $this->info("New Admin user created and email verified: {$email}");
+        } else {
+            $this->info("User {$email} updated to Admin and email verified.");
+        }
+
+        // Keep compatibility flag and role-based authorization in sync
+        $user->syncRoles(['Admin']);
 
         $this->info('Setup completed successfully!');
     }
