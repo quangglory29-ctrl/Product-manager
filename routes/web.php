@@ -13,6 +13,9 @@ Route::prefix('{locale}')
     ->middleware(['setLocale', 'auth'])
     ->group(function () {
         Route::view('/products', 'products')->name('products.index');
+        Route::view('/profile', 'products');
+        Route::view('/users', 'products')->middleware('role:Admin');
+        Route::view('/role-permissions', 'products')->middleware('role:Admin');
     });
 
 Route::get('/login', function () {

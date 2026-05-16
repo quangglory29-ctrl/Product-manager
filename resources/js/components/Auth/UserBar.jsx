@@ -1,47 +1,53 @@
 import React from 'react';
 
-export default function UserBar({ user, onLogout, onGoAdminPermissions, onGoProducts }) {
-    const isAdmin = user?.roles?.includes('Admin');
+export default function UserBar({ user, onLogout, onGoAdminPermissions, onGoProducts, onGoProfile, onGoUserManagement, t }) {
+    const isAdmin = user?.roles?.includes('Admin') === true;
 
     return (
-        <div className="mb-5 flex items-center justify-between rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
-            <div className="flex items-center gap-6 text-sm text-gray-700">
-                <div>
-                    Xin chào,{' '}
-                    <strong className="font-semibold text-gray-900">
-                        {user?.name}
-                    </strong>
-                    <span className="ml-2 text-xs text-gray-500">
-                        ({user?.roles?.join(', ') || 'No Role'})
-                    </span>
+        <div className="mb-8 flex items-center justify-between border border-gray-100 bg-white/80 backdrop-blur-md px-6 py-4 shadow-xl shadow-gray-200/50">
+            <div className="flex items-center gap-8">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-blue-200 overflow-hidden">
+                        {user?.avatar_url ? (
+                            <img src={user.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                        ) : (
+                            user?.name?.[0] || 'U'
+                        )}
+                    </div>
+                    <div className="hidden sm:block">
+                        <div className="text-sm font-bold text-gray-800 leading-tight">{user?.name}</div>
+                        <div className="text-[10px] text-blue-600 font-bold uppercase tracking-wider">
+                            {user?.roles?.join(', ') || 'User'}
+                        </div>
+                    </div>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={onGoProducts}
-                    className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
-                >
-                    Sản phẩm
-                </button>
+                <nav className="flex items-center gap-6">
+                    <button onClick={onGoProducts} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                        {t('nav.products')}
+                    </button>
+                    <button onClick={onGoProfile} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                        {t('nav.profile')}
+                    </button>
+                    {isAdmin && (
+                        <div className="flex items-center gap-6 border-l border-gray-100 pl-6">
+                            <button onClick={onGoUserManagement} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                                {t('nav.users')}
+                            </button>
+                            <button onClick={onGoAdminPermissions} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                                {t('nav.permissions')}
+                            </button>
+                        </div>
+                    )}
+                </nav>
             </div>
 
-            <div className="flex gap-2">
-                {isAdmin && (
-                    <button
-                        type="button"
-                        onClick={onGoAdminPermissions}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
-                    >
-                        Manage Permissions
-                    </button>
-                )}
-                <button
-                    onClick={onLogout}
-                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
-                >
-                    Logout
-                </button>
-            </div>
+            <button
+                onClick={onLogout}
+                className="px-5 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-bold hover:bg-red-600 hover:text-white hover:shadow-lg hover:shadow-red-200 transition-all duration-300"
+            >
+                {t('nav.logout')}
+            </button>
         </div>
     );
 }

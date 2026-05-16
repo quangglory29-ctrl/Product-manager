@@ -1,18 +1,18 @@
 import React from 'react';
 
-export default function Table({ products, onEdit, onDelete }) {
+export default function Table({ products, onEdit, onDelete, t }) {
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
                 <thead>
                     <tr className="bg-gray-50 border-b border-gray-100 text-gray-500 text-sm uppercase tracking-wider">
                         <th className="p-4 font-semibold">ID</th>
-                        <th className="p-4 font-semibold">Hình ảnh</th>
-                        <th className="p-4 font-semibold">Tên sản phẩm</th>
-                        <th className="p-4 font-semibold">Mã (Code)</th>
-                        <th className="p-4 font-semibold">Giá</th>
-                        <th className="p-4 font-semibold">Màu sắc</th>
-                        <th className="p-4 text-right font-semibold">Thao tác</th>
+                        <th className="p-4 font-semibold">{t('products.image') || 'IMG'}</th>
+                        <th className="p-4 font-semibold">{t('products.name')}</th>
+                        <th className="p-4 font-semibold">{t('products.code') || 'Code'}</th>
+                        <th className="p-4 font-semibold">{t('products.price')}</th>
+                        <th className="p-4 font-semibold">{t('products.color') || 'Color'}</th>
+                        <th className="p-4 text-right font-semibold">{t('products.actions')}</th>
                     </tr>
                 </thead>
 
@@ -20,7 +20,7 @@ export default function Table({ products, onEdit, onDelete }) {
                     {products.length === 0 ? (
                         <tr>
                             <td colSpan="7" className="p-8 text-center text-gray-500">
-                                Không có sản phẩm nào.
+                                {t('products.noProducts') || 'No products found.'}
                             </td>
                         </tr>
                     ) : (
@@ -79,14 +79,14 @@ export default function Table({ products, onEdit, onDelete }) {
                                             onClick={() => onEdit(product)}
                                             className="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
                                         >
-                                            Sửa
+                                            {t('common.edit')}
                                         </button>
 
                                         <button
                                             onClick={() => onDelete(product.id, product.name)}
                                             className="text-gray-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors"
                                         >
-                                            Xoá
+                                            {t('common.delete')}
                                         </button>
                                     </div>
                                 </td>

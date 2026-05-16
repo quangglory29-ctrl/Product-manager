@@ -9,7 +9,7 @@ class AssignUserRoleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasRole('Admin') === true;
     }
 
     public function rules(): array

@@ -38,6 +38,7 @@ const Captcha = forwardRef((props, ref) => {
             try {
                 widgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
                     sitekey: window.NOCAPTCHA_SITEKEY,
+                    hl: props.locale === 'vi' ? 'vi' : 'en',
                 });
             } catch (error) {
                 console.error("Captcha render error:", error);

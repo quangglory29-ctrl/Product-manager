@@ -3,7 +3,7 @@ import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
 import Captcha from '../Common/Captcha';
 
-export default function RegisterForm({ locale, onGoLogin }) {
+export default function RegisterForm({ locale, onGoLogin, t }) {
 
     const [errorDetails, setErrorDetails] = useState([]);
     const captchaRef = useRef(null);
@@ -23,9 +23,6 @@ export default function RegisterForm({ locale, onGoLogin }) {
         password_confirmation: '',
     });
 
-
-
-
     const handleChange = (e) => {
         setForm({
             ...form,
@@ -43,7 +40,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire('Lỗi', 'Please complete captcha.', 'error');
+            Swal.fire(t('common.error'), 'Please complete captcha.', 'error');
             setLoading(false);
             return;
         }
@@ -60,20 +57,18 @@ export default function RegisterForm({ locale, onGoLogin }) {
             captchaRef.current?.reset();
 
             Swal.fire({
-                title: locale === 'vi' ? 'Đăng ký thành công!' : 'Registration Successful!',
-                html: locale === 'vi' 
-                    ? `Chúng tôi đã gửi một email xác nhận đến địa chỉ <strong>${form.email}</strong>.<br><br>Vui lòng kiểm tra hộp thư (và cả mục Spam) để kích hoạt tài khoản của bạn.`
-                    : `We have sent a verification email to <strong>${form.email}</strong>.<br><br>Please check your inbox (and Spam folder) to activate your account.`,
+                title: t('auth.registerSuccessTitle'),
+                html: t('auth.registerSuccessText', { email: form.email }),
                 icon: 'success',
-                confirmButtonText: locale === 'vi' ? 'Đã hiểu' : 'Got it',
+                confirmButtonText: t('auth.gotIt'),
                 confirmButtonColor: '#3085d6',
             }).then(() => {
-                onGoLogin(); // Chuyển về trang login sau khi đăng ký thành công
+                onGoLogin();
             });
         } catch (err) {
             const messages = extractErrorMessages(err);
             Swal.fire({
-                title: 'Lỗi',
+                title: t('common.error'),
                 html: messages.join('<br>'),
                 icon: 'error'
             });
@@ -88,7 +83,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
     return (
         <div className="mx-auto mt-10 w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <h2 className="mb-5 text-center text-2xl font-semibold text-gray-800">
-                Register
+                {t('auth.registerTitle')}
             </h2>
 
 
@@ -96,7 +91,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label className="mb-1 block text-sm font-medium text-gray-700">
-                            First Name <span className="text-red-500">*</span>
+                            {t('profile.firstName')} <span className="text-red-500">*</span>
                         </label>
                         <input
                             name="first_name"
@@ -108,7 +103,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                     <div>
                         <label className="mb-1 block text-sm font-medium text-gray-700">
-                            Last Name <span className="text-red-500">*</span>
+                            {t('profile.lastName')} <span className="text-red-500">*</span>
                         </label>
                         <input
                             name="last_name"
@@ -121,7 +116,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Email <span className="text-red-500">*</span>
+                        {t('auth.email')} <span className="text-red-500">*</span>
                     </label>
                     <input
                         type="email"
@@ -134,7 +129,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Password <span className="text-red-500">*</span>
+                        {t('auth.password')} <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -159,7 +154,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
 
                 <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Confirm Password <span className="text-red-500">*</span>
+                        {t('auth.confirmPassword')} <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -184,7 +179,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
                     </div>
                 </div>
 
-                <Captcha ref={captchaRef} />
+                <Captcha ref={captchaRef} locale={locale} />
                 {fieldErrors.password_confirmation?.[0] && (
                     <p className="mt-1 text-sm text-red-600">
                         {fieldErrors.password_confirmation[0]}
@@ -196,7 +191,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
                     disabled={loading}
                     className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
                 >
-                    {loading ? 'Registering...' : 'Register'}
+                    {loading ? t('auth.registering') : t('auth.registerButton')}
                 </button>
 
 
@@ -209,7 +204,7 @@ export default function RegisterForm({ locale, onGoLogin }) {
                 onClick={onGoLogin}
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
             >
-                Back to Login
+                {t('auth.goToLogin')}
             </button>
         </div>
     );

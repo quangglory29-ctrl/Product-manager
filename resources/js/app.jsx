@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../css/app.css';
 import Swal from 'sweetalert2';
+import '../css/app.css';
 
 import { apiRequest } from './services/api';
 import ProductList from './components/ProductList';
@@ -11,19 +11,47 @@ import ForgotPasswordForm from './components/Auth/ForgotPasswordForm';
 import ResetPasswordForm from './components/Auth/ResetPasswordForm';
 import UserBar from './components/Auth/UserBar';
 import RolePermissionManager from './components/Admin/RolePermissionManager';
+import Profile from './components/Profile';
+import UserManagement from './components/Admin/UserManagement';
+import { createTranslator } from './i18n';
+
+const GUEST_ROUTES = ['login', 'register', 'forgot-password'];
+const PROTECTED_ROUTES = ['products', 'role-permissions', 'profile', 'users'];
+const ADMIN_ROUTES = ['role-permissions', 'users'];
+
+const getPathPage = (path) => {
+    const parts = path.split('/').filter(Boolean);
+
+    if (!parts.length) {
+        return { locale: 'vi', page: 'login' };
+    }
+
+    const maybeLocale = parts[0];
+    const locale = maybeLocale === 'en' || maybeLocale === 'vi' ? maybeLocale : 'vi';
+    const page = parts[1] || 'login';
+
+    return { locale, page };
+};
 
 const buildPath = (locale, page) => {
-    // Không xử lý route cho reset-password vì nó mang params động và nằm ngoài prefix locale ở web.php
-    if (page === 'reset-password') return null; 
+    if (page === 'reset-password') {
+        return null;
+    }
+
     return `/${locale}/${page}`;
 };
 
 export default function App() {
-    const [page, setPage] = useState('login');
+    const initial = getPathPage(window.location.pathname);
+    const [page, setPage] = useState(initial.page);
+    const [locale, setLocale] = useState(initial.locale);
     const [user, setUser] = useState(null);
-    const [locale, setLocale] = useState('vi');
     const [resetToken, setResetToken] = useState('');
     const [resetEmail, setResetEmail] = useState('');
+
+    const t = useMemo(() => createTranslator(locale), [locale]);
+
+    const isAdmin = useMemo(() => user?.roles?.includes('Admin') === true, [user]);
 
     const navigateTo = (nextPage, options = {}) => {
         const { replace = false } = options;
@@ -36,22 +64,32 @@ export default function App() {
         }
     };
 
-    const parseUrlToPage = () => {
-        const path = window.location.pathname;
-        const parts = path.split('/').filter(Boolean);
-        
-        if (parts.length >= 1 && (parts[0] === 'vi' || parts[0] === 'en')) {
-            if (parts[0] !== locale) setLocale(parts[0]);
-            
-            if (parts.length >= 2) {
-                 const route = parts[1];
-                 const validRoutes = ['login', 'register', 'forgot-password', 'products', 'role-permissions'];
-                 if (validRoutes.includes(route)) {
-                     return route;
-                 }
-            }
+    const enforceRouteGuard = (requestedPage, authenticatedUser) => {
+        if (!authenticatedUser && PROTECTED_ROUTES.includes(requestedPage)) {
+            return 'login';
         }
-        return 'login'; // Mặc định fallback
+
+        if (authenticatedUser && GUEST_ROUTES.includes(requestedPage)) {
+            return 'products';
+        }
+
+        if (authenticatedUser && ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.roles?.includes('Admin')) {
+            return 'products';
+        }
+
+        return requestedPage;
+    };
+
+    const fetchMe = async (currentLocale, requestedPage) => {
+        try {
+            const response = await apiRequest(`/api/${currentLocale}/auth/me`);
+            const currentUser = response.data;
+            setUser(currentUser);
+            navigateTo(enforceRouteGuard(requestedPage, currentUser), { replace: true });
+        } catch (error) {
+            setUser(null);
+            navigateTo(enforceRouteGuard(requestedPage, null), { replace: true });
+        }
     };
 
     useEffect(() => {
@@ -60,24 +98,27 @@ export default function App() {
             navigateTo('login', { replace: true });
         };
 
-        const handlePopState = (event) => {
-            if (event.state && event.state.page) {
-                setPage(event.state.page);
-            }
+        const handlePopState = () => {
+            const parsed = getPathPage(window.location.pathname);
+            setLocale(parsed.locale);
+            setPage(parsed.page);
+            fetchMe(parsed.locale, parsed.page);
         };
 
         window.addEventListener('unauthorized', handleUnauthorized);
         window.addEventListener('popstate', handlePopState);
 
-        const match = window.location.pathname.match(/^\/reset-password\/([^/]+)$/);
-
-        if (match) {
-            const params = new URLSearchParams(window.location.search);
-            setResetToken(match[1]);
-            setResetEmail(params.get('email') || '');
+        const resetMatch = window.location.pathname.match(/^\/reset-password\/([^/]+)$/);
+        if (resetMatch) {
+            const query = new URLSearchParams(window.location.search);
+            setResetToken(resetMatch[1]);
+            setResetEmail(query.get('email') || '');
             setPage('reset-password');
         } else {
-            fetchMe();
+            const parsed = getPathPage(window.location.pathname);
+            setLocale(parsed.locale);
+            setPage(parsed.page);
+            fetchMe(parsed.locale, parsed.page);
         }
 
         return () => {
@@ -86,49 +127,21 @@ export default function App() {
         };
     }, []);
 
-    const fetchMe = async () => {
-        const currentPageFromUrl = parseUrlToPage();
-        
-        try {
-            const response = await apiRequest(`/api/${locale}/auth/me`);
-            setUser(response.data);
-            
-            const guestRoutes = ['login', 'register', 'forgot-password'];
-            if (guestRoutes.includes(currentPageFromUrl)) {
-                // User đã login nhưng cố tình vào trang Login/Register -> Push về products và replace history
-                navigateTo('products', { replace: true });
-            } else {
-                // User đang ở đúng trang cần ở
-                navigateTo(currentPageFromUrl, { replace: true });
-            }
-        } catch (error) {
-            setUser(null);
-            
-            const protectedRoutes = ['products', 'role-permissions'];
-            if (protectedRoutes.includes(currentPageFromUrl)) {
-                // User chưa login mà vào trang cấm -> Kick ra login và replace history
-                navigateTo('login', { replace: true });
-            } else {
-                // User đang ở các trang khách (Login, Register...) -> Cho phép ở lại
-                navigateTo(currentPageFromUrl, { replace: true });
-            }
-        }
-    };
-
     const handleLogout = async () => {
         try {
             const response = await apiRequest(`/api/${locale}/auth/logout`, {
                 method: 'POST',
             });
+
             Swal.fire({
-                title: 'Thành công',
+                title: t('common.success'),
                 text: response.message,
                 icon: 'success',
                 timer: 1500,
-                showConfirmButton: false
+                showConfirmButton: false,
             });
         } catch (error) {
-            // Im lặng bỏ qua lỗi logout
+            // no-op
         }
 
         localStorage.removeItem('auth_token');
@@ -144,6 +157,9 @@ export default function App() {
                     onLogout={handleLogout}
                     onGoAdminPermissions={() => navigateTo('role-permissions')}
                     onGoProducts={() => navigateTo('products')}
+                    onGoProfile={() => navigateTo('profile')}
+                    onGoUserManagement={() => navigateTo('users')}
+                    t={t}
                 />
             )}
 
@@ -151,10 +167,11 @@ export default function App() {
                 <LoginForm
                     locale={locale}
                     onLoginSuccess={async () => {
-                        await fetchMe();
+                        await fetchMe(locale, 'products');
                     }}
                     onGoRegister={() => navigateTo('register')}
                     onGoForgotPassword={() => navigateTo('forgot-password')}
+                    t={t}
                 />
             )}
 
@@ -162,6 +179,7 @@ export default function App() {
                 <RegisterForm
                     locale={locale}
                     onGoLogin={() => navigateTo('login')}
+                    t={t}
                 />
             )}
 
@@ -171,9 +189,9 @@ export default function App() {
                     onGoLogin={() => navigateTo('login')}
                     onGoResetPassword={(token) => {
                         setResetToken(token || '');
-                        // reset-password không nằm trong URL schema chung nên không dùng navigateTo
-                        setPage('reset-password'); 
+                        setPage('reset-password');
                     }}
+                    t={t}
                 />
             )}
 
@@ -183,20 +201,31 @@ export default function App() {
                     token={resetToken}
                     email={resetEmail}
                     onGoLogin={() => navigateTo('login')}
+                    t={t}
                 />
             )}
 
-            {user && page === 'products' && (
-                <ProductList />
-            )}
-            
-            {user && page === 'role-permissions' && (
+            {user && page === 'products' && <ProductList locale={locale} t={t} />}
+
+            {user && isAdmin && page === 'role-permissions' && (
                 <RolePermissionManager
                     locale={locale}
                     onBack={() => navigateTo('products')}
+                    t={t}
                 />
             )}
 
+            {user && page === 'profile' && (
+                <Profile
+                    locale={locale}
+                    onProfileUpdated={(updatedUser) => setUser(updatedUser)}
+                    t={t}
+                />
+            )}
+
+            {user && isAdmin && page === 'users' && (
+                <UserManagement locale={locale} t={t} />
+            )}
         </div>
     );
 }
