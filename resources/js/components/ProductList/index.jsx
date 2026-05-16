@@ -6,7 +6,7 @@ import Pagination from './Pagination';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 
-export default function ProductList() {
+export default function ProductList({ locale, t }) {
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
@@ -14,16 +14,10 @@ export default function ProductList() {
     const [error, setError] = useState(null);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
-    const [locale, setLocale] = useState('vi');
-
 
     useEffect(() => {
         fetchProducts(currentPage);
     }, [currentPage, locale]);
-
-    useEffect(() => {
-        localStorage.setItem('locale', locale);
-    }, [locale]);
 
     const fetchProducts = async (page = 1) => {
         setLoading(true);
@@ -37,7 +31,7 @@ export default function ProductList() {
         } catch (err) {
             if (err.status !== 401) {
                 Swal.fire({
-                    title: 'Lỗi',
+                    title: t('common.error'),
                     text: err.message,
                     icon: 'error'
                 });
@@ -55,14 +49,14 @@ export default function ProductList() {
 
     const handleDelete = async (id, name) => {
         const result = await Swal.fire({
-            title: 'Xác nhận xoá',
-            text: `Bạn có chắc muốn xoá sản phẩm "${name}" không?`,
+            title: t('products.confirmDelete'),
+            text: t('products.deleteText', { name }),
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Xoá',
-            cancelButtonText: 'Huỷ',
+            confirmButtonText: t('common.delete'),
+            cancelButtonText: t('common.cancel'),
         });
 
         if (!result.isConfirmed) return;
@@ -73,8 +67,8 @@ export default function ProductList() {
             });
 
             await Swal.fire({
-                title: locale === 'vi' ? 'Thành công' : 'Success',
-                text: payload.message,
+                title: t('common.success'),
+                text: payload.message || t('products.deleteSuccess'),
                 icon: 'success',
                 timer: 1500,
                 showConfirmButton: false,
@@ -86,7 +80,7 @@ export default function ProductList() {
                 fetchProducts(currentPage);
             }
         } catch (err) {
-            Swal.fire('Lỗi', err.message || 'Không thể xoá sản phẩm', 'error');
+            Swal.fire(t('common.error'), err.message || t('common.error'), 'error');
         }
     };
 
@@ -112,24 +106,23 @@ export default function ProductList() {
         );
     }
 
-
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
-            <Header onCreate={handleCreate}
-                locale={locale}
-                setLocale={setLocale} />
+            <Header onCreate={handleCreate} t={t} />
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-white shadow-sm border border-gray-100 overflow-hidden">
                 <Table
                     products={products}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
+                    t={t}
                 />
 
                 <Pagination
                     pagination={pagination}
                     currentPage={currentPage}
                     onPageChange={handlePageChange}
+                    t={t}
                 />
             </div>
 
@@ -140,6 +133,7 @@ export default function ProductList() {
                     product={editingProduct}
                     onSave={handleSaveSuccess}
                     locale={locale}
+                    t={t}
                 />
             )}
         </div>

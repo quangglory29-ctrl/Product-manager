@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
@@ -28,5 +30,15 @@ Route::prefix('{locale}')
             Route::post('auth/logout', [LoginController::class, 'destroy']);
 
             require __DIR__ . '/partials/v1_product_admin.php';
+
+            // Profile routes
+            Route::get('profile', [ProfileController::class, 'show']);
+            Route::post('profile', [ProfileController::class, 'update']);
+            Route::post('profile/password', [ProfileController::class, 'updatePassword']);
+
+            // Admin User Management routes
+            Route::middleware('role:Admin')->prefix('admin')->group(function () {
+                Route::apiResource('users', AdminUserController::class)->except(['store', 'show']);
+            });
         });
     });

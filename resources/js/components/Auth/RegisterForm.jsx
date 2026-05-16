@@ -40,7 +40,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire(t('common.error'), 'Please complete captcha.', 'error');
+            Swal.fire(t('common.error'), t('auth.completeCaptcha'), 'error');
             setLoading(false);
             return;
         }
@@ -90,7 +90,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
                             {t('profile.firstName')} <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -102,7 +102,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
                             {t('profile.lastName')} <span className="text-red-500">*</span>
                         </label>
                         <input

@@ -22,5 +22,4 @@ return [
         'recaptcha_required' => 'reCAPTCHA là bắt buộc.',
         'recaptcha_invalid' => 'Phản hồi reCAPTCHA không hợp lệ.',
     ],
-
 ];

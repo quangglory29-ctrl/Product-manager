@@ -2,20 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
 
-export default function RolePermissionManager({ locale = 'vi', onBack }) {
+export default function RolePermissionManager({ locale = 'vi', onBack, t }) {
     const [roles, setRoles] = useState([]);
     const [permissions, setPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState({});
     const [loading, setLoading] = useState(true);
     const [savingRole, setSavingRole] = useState('');
-    const [message, setMessage] = useState('');
-    const [error, setError] = useState('');
-    const [errorDetails, setErrorDetails] = useState([]);
 
     const fetchRolesPermissions = async () => {
         setLoading(true);
-        setError('');
-        setErrorDetails([]);
 
         try {
             const response = await apiRequest(`/api/${locale}/admin/roles-permissions`);
@@ -37,7 +32,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
             if (err.status !== 401) {
                 const messages = extractErrorMessages(err);
                 Swal.fire({
-                    title: 'Lỗi',
+                    title: t('common.error'),
                     html: messages.join('<br>'),
                     icon: 'error'
                 });
@@ -71,9 +66,6 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
 
     const handleSave = async (roleName) => {
         setSavingRole(roleName);
-        setMessage('');
-        setError('');
-        setErrorDetails([]);
 
         try {
             const response = await apiRequest(`/api/${locale}/admin/roles/${roleName}/permissions`, {
@@ -84,7 +76,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
             });
 
             Swal.fire({
-                title: 'Thành công',
+                title: t('common.success'),
                 text: response.message || `${roleName} permissions updated successfully.`,
                 icon: 'success',
                 timer: 1500,
@@ -95,7 +87,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
             if (err.status !== 401) {
                 const messages = extractErrorMessages(err);
                 Swal.fire({
-                    title: 'Lỗi',
+                    title: t('common.error'),
                     html: messages.join('<br>'),
                     icon: 'error'
                 });
@@ -106,14 +98,14 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
     };
 
     if (loading) {
-        return <p>Loading roles and permissions...</p>;
+        return <p className="p-10 text-center">{t('common.loading')}</p>;
     }
 
     return (
         <div className="mx-auto mt-8 max-w-5xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-2xl font-semibold text-gray-800">
-                    Role Permission Management
+                    {t('permissions.title')}
                 </h2>
 
                 {onBack && (
@@ -122,7 +114,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
                         onClick={onBack}
                         className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
                     >
-                        ← Quay lại danh sách
+                        ← {t('permissions.back')}
                     </button>
                 )}
             </div>
@@ -145,7 +137,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack }) {
                                 onClick={() => handleSave(role.name)}
                                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:bg-blue-300"
                             >
-                                {savingRole === role.name ? 'Saving...' : 'Save'}
+                                {savingRole === role.name ? t('permissions.saving') : t('permissions.save')}
                             </button>
                         </div>
 

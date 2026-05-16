@@ -15,7 +15,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, t }) {
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire(t('common.error'), 'Please complete captcha.', 'error');
+            Swal.fire(t('common.error'), t('auth.completeCaptcha'), 'error');
             setLoading(false);
             return;
         }
@@ -63,7 +63,7 @@ export default function ForgotPasswordForm({ locale, onGoLogin, t }) {
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
                         {t('auth.email')} <span className="text-red-500">*</span>
                     </label>
 

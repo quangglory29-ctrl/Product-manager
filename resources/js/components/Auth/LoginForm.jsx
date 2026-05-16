@@ -3,7 +3,7 @@ import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
 import Captcha from '../Common/Captcha';
 
-export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoForgotPassword }) {
+export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoForgotPassword, t }) {
     const [form, setForm] = useState({
         email: '',
         password: '',
@@ -15,8 +15,6 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
-
-
 
     const handleChange = (e) => {
         setForm({
@@ -35,7 +33,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire('Lỗi', 'Please complete captcha.', 'error');
+            Swal.fire(t('common.error'), t('auth.completeCaptcha'), 'error');
             setLoading(false);
             return;
         }
@@ -55,8 +53,8 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
             captchaRef.current?.reset();
 
             Swal.fire({
-                title: 'Thành công',
-                text: 'Đăng nhập thành công!',
+                title: t('common.success'),
+                text: response?.message || 'Đăng nhập thành công!',
                 icon: 'success',
                 timer: 1500,
                 showConfirmButton: false
@@ -66,7 +64,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
         } catch (err) {
             const messages = extractErrorMessages(err);
             Swal.fire({
-                title: 'Lỗi',
+                title: t('common.error'),
                 html: messages.join('<br>'),
                 icon: 'error'
             });
@@ -80,14 +78,14 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
     return (
         <div className="mx-auto mt-10 w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <h2 className="mb-5 text-center text-2xl font-semibold text-gray-800">
-                Login
+                {t('auth.loginTitle')}
             </h2>
 
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Email <span className="text-red-500">*</span>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        {t('auth.email')} <span className="text-red-500">*</span>
                     </label>
                     <input
                         type="email"
@@ -99,8 +97,8 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Password <span className="text-red-500">*</span>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        {t('auth.password')} <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -122,14 +120,14 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                         </button>
                     </div>
                 </div>
-                <Captcha ref={captchaRef} />
+                <Captcha ref={captchaRef} locale={locale} />
 
                 <button
                     type="submit"
                     disabled={loading}
                     className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
                 >
-                    {loading ? 'Logging in...' : 'Login'}
+                    {loading ? t('auth.loggingIn') : t('auth.loginButton')}
                 </button>
             </form>
 
@@ -140,14 +138,14 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                     onClick={onGoRegister}
                     className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
                 >
-                    Go to Register
+                    {t('auth.goToRegister')}
                 </button>
 
                 <button
                     onClick={onGoForgotPassword}
                     className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
                 >
-                    Forgot Password
+                    {t('auth.forgotPassword')}
                 </button>
             </div>
         </div>

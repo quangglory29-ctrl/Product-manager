@@ -5,7 +5,7 @@ import ImageUpload from './ImageUpload';
 import DescriptionEditor from './DescriptionEditor';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 
-export default function ProductForm({ isOpen, onClose, product, onSave, locale }) {
+export default function ProductForm({ isOpen, onClose, product, onSave, locale, t }) {
     const [formData, setFormData] = useState({
         name: product?.name || '',
         price: product?.price || '',
@@ -52,7 +52,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
             setImageFile(file);
             setImagePreview(URL.createObjectURL(file));
         } else {
-            Swal.fire('Lỗi', 'Vui lòng chọn tệp hình ảnh hợp lệ', 'error');
+            Swal.fire(t('common.error'), t('productForm.invalidImage'), 'error');
         }
     };
 
@@ -109,7 +109,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
             });
 
             Swal.fire({
-                title: locale === 'vi' ? 'Thành công' : 'Success',
+                title: t('common.success'),
                 text: payload.message,
                 icon: 'success',
                 timer: 1500,
@@ -121,7 +121,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
         } catch (err) {
             const messages = extractErrorMessages(err);
             Swal.fire({
-                title: 'Lỗi',
+                title: t('common.error'),
                 html: messages.join('<br>'),
                 icon: 'error'
             });
@@ -132,12 +132,12 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden my-8">
+            <div className="bg-white border shadow-2xl w-full max-w-3xl overflow-hidden my-8">
                 <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                     <h2 className="text-xl font-bold text-gray-800">
-                        {product ? 'Sửa Sản Phẩm' : 'Tạo Sản Phẩm Mới'}
+                        {product ? t('productForm.editTitle') : t('productForm.createTitle')}
                     </h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-red-500 transition-colors p-2 rounded-full hover:bg-red-50">
+                    <button onClick={onClose} className="text-gray-400 hover:text-red-500 transition-colors p-2 hover:bg-red-50">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -149,6 +149,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
                         <BasicFields
                             formData={formData}
                             handleChange={handleChange}
+                            t={t}
                         />
 
                         <ImageUpload
@@ -159,20 +160,22 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale }
                             handleDrop={handleDrop}
                             handleRemoveImage={handleRemoveImage}
                             handleImageChange={handleImageChange}
+                            t={t}
                         />
 
                         <DescriptionEditor
                             description={formData.description}
                             handleEditorChange={handleEditorChange}
+                            t={t}
                         />
                     </div>
 
                     <div className="mt-8 flex justify-end gap-3 pt-6 border-t border-gray-100">
-                        <button type="button" onClick={onClose} className="px-6 py-2.5 rounded-full text-gray-600 hover:bg-gray-100 font-medium transition-colors">
-                            Huỷ
+                        <button type="button" onClick={onClose} className="px-6 py-2.5 text-gray-600 hover:bg-gray-100 font-medium transition-colors">
+                            {t('common.cancel')}
                         </button>
-                        <button type="submit" disabled={isSubmitting} className="px-6 py-2.5 rounded-full bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                            {isSubmitting ? 'Đang xử lý...' : 'Lưu lại'}
+                        <button type="submit" disabled={isSubmitting} className="px-6 py-2.5 bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            {isSubmitting ? t('productForm.saving') : t('productForm.save')}
                         </button>
                     </div>
                 </form>

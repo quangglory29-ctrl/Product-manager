@@ -16,14 +16,10 @@ class ForgotPasswordController extends Controller
 
     public function store(ForgotPasswordRequest $request)
     {
-        $result = $this->forgotPasswordService->sendResetLink($request->validated()['email']);
-
-        $response = [
-            'message' => $result['status'] === Password::RESET_LINK_SENT
-                ? __('auth.reset_link_sent')
-                : __($result['status']),
-        ];
-
-        return response()->json($response);
+        $this->forgotPasswordService->sendResetLink($request->validated()['email']);
+        
+        return response()->json([
+            'message' => __('auth.reset_link_sent'),
+        ]);
     }
 }

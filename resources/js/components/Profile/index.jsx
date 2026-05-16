@@ -152,20 +152,60 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
 
                     {!isChangingPassword ? (
                         <form onSubmit={handleProfileSubmit} className="space-y-4">
-                            <input name="first_name" value={profileData.first_name} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.firstName')} required />
-                            <input name="last_name" value={profileData.last_name} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.lastName')} required />
-                            <input type="date" name="birthday" value={profileData.birthday} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" />
-                            <input name="phone" value={profileData.phone} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.phone')} />
-                            <input name="hometown" value={profileData.hometown} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.hometown')} />
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {t('profile.firstName')} <span className="text-red-500">*</span>
+                                </label>
+                                <input name="first_name" value={profileData.first_name} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.firstName')} required />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {t('profile.lastName')} <span className="text-red-500">*</span>
+                                </label>
+                                <input name="last_name" value={profileData.last_name} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.lastName')} required />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {t('profile.birthday')}
+                                </label>
+                                <input type="date" name="birthday" value={profileData.birthday} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    {t('profile.phone')}
+                                </label>
+                                <input name="phone" value={profileData.phone} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.phone')} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    {t('profile.hometown')}
+                                </label>
+                                <input name="hometown" value={profileData.hometown} onChange={handleProfileChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.hometown')} />
+                            </div>
                             <button type="submit" disabled={isSubmitting} className="px-5 py-2 bg-blue-600 text-white rounded-lg">
                                 {isSubmitting ? t('profile.saving') : t('common.save')}
                             </button>
                         </form>
                     ) : (
                         <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                            <input type="password" name="current_password" value={passwordData.current_password} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.currentPassword')} required />
-                            <input type="password" name="password" value={passwordData.password} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.newPassword')} required />
-                            <input type="password" name="password_confirmation" value={passwordData.password_confirmation} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.confirmPassword')} required />
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    {t('profile.currentPassword')} <span className="text-red-500">*</span>
+                                </label>
+                                <input type="password" name="current_password" value={passwordData.current_password} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.currentPassword')} required />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    {t('profile.newPassword')} <span className="text-red-500">*</span>
+                                </label>
+                                <input type="password" name="password" value={passwordData.password} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.newPassword')} required />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    {t('profile.confirmPassword')} <span className="text-red-500">*</span>
+                                </label>
+                                <input type="password" name="password_confirmation" value={passwordData.password_confirmation} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.confirmPassword')} required />
+                            </div>
                             <button type="submit" disabled={isSubmitting} className="px-5 py-2 bg-indigo-600 text-white rounded-lg">
                                 {isSubmitting ? t('profile.updating') : t('profile.tabPassword')}
                             </button>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { apiRequest } from '../../services/api';
 import Swal from 'sweetalert2';
 
-export default function ResetPasswordForm({ locale, token = '', email = '', onGoLogin }) {
+export default function ResetPasswordForm({ locale, token = '', email = '', onGoLogin, t }) {
     const [form, setForm] = useState({
         token,
         email,
@@ -12,8 +12,6 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [message, setMessage] = useState('');
-    const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
@@ -25,8 +23,6 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setMessage('');
-        setError('');
         setLoading(true);
 
         try {
@@ -36,7 +32,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
             });
 
             Swal.fire({
-                title: 'Thành công',
+                title: t('common.success'),
                 text: response.message || 'Password reset successfully.',
                 icon: 'success',
                 timer: 1500,
@@ -45,7 +41,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
             
             setTimeout(() => onGoLogin(), 1500);
         } catch (err) {
-            Swal.fire('Lỗi', err.message || 'Reset password failed.', 'error');
+            Swal.fire(t('common.error'), err.message || 'Reset password failed.', 'error');
         } finally {
             setLoading(false);
         }
@@ -54,27 +50,23 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
     return (
         <div className="mx-auto mt-10 w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <h2 className="mb-5 text-center text-2xl font-semibold text-gray-800">
-                Reset Password
+                {t('auth.resetPasswordTitle')}
             </h2>
 
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700" type="hidden">
-                        {/* Token */}
-                    </label>
                     <input
                         name="token"
                         type="hidden"
                         value={form.token}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Email <span className="text-red-500">*</span>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        {t('auth.email')} <span className="text-red-500">*</span>
                     </label>
                     <input
                         name="email"
@@ -86,8 +78,8 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                        New Password <span className="text-red-500">*</span>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        {t('auth.password')} <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -111,8 +103,8 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Confirm Password <span className="text-red-500">*</span>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        {t('auth.confirmPassword')} <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -142,7 +134,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                     disabled={loading}
                     className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
                 >
-                    {loading ? 'Resetting...' : 'Reset Password'}
+                    {loading ? t('auth.resetting') : t('auth.resetButton')}
                 </button>
             </form>
 
@@ -152,7 +144,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                 onClick={onGoLogin}
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
             >
-                Back to Login
+                {t('auth.goToLogin')}
             </button>
         </div>
     );

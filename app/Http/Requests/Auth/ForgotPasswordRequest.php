@@ -14,7 +14,7 @@ class ForgotPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'exists:users,email'],
+            'email' => ['required', 'email'],
             'g-recaptcha-response' => app()->environment('testing')
                 ? ['nullable']
                 : ['required', 'captcha'],
@@ -24,7 +24,6 @@ class ForgotPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.exists' => __('auth.errors.email_not_exists'),
             'g-recaptcha-response.required' => __('auth.errors.recaptcha_required'),
             'g-recaptcha-response.captcha' => __('auth.errors.recaptcha_invalid'),
         ];

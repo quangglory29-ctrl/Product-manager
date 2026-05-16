@@ -7,11 +7,11 @@ export default function Table({ products, onEdit, onDelete, t }) {
                 <thead>
                     <tr className="bg-gray-50 border-b border-gray-100 text-gray-500 text-sm uppercase tracking-wider">
                         <th className="p-4 font-semibold">ID</th>
-                        <th className="p-4 font-semibold">{t('products.image') || 'IMG'}</th>
+                        <th className="p-4 font-semibold">{t('products.image')}</th>
                         <th className="p-4 font-semibold">{t('products.name')}</th>
-                        <th className="p-4 font-semibold">{t('products.code') || 'Code'}</th>
+                        <th className="p-4 font-semibold">{t('products.code')}</th>
                         <th className="p-4 font-semibold">{t('products.price')}</th>
-                        <th className="p-4 font-semibold">{t('products.color') || 'Color'}</th>
+                        <th className="p-4 font-semibold">{t('products.color')}</th>
                         <th className="p-4 text-right font-semibold">{t('products.actions')}</th>
                     </tr>
                 </thead>
@@ -20,7 +20,7 @@ export default function Table({ products, onEdit, onDelete, t }) {
                     {products.length === 0 ? (
                         <tr>
                             <td colSpan="7" className="p-8 text-center text-gray-500">
-                                {t('products.noProducts') || 'No products found.'}
+                                {t('products.noProducts')}
                             </td>
                         </tr>
                     ) : (
@@ -39,7 +39,7 @@ export default function Table({ products, onEdit, onDelete, t }) {
                                         />
                                     ) : (
                                         <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs border border-gray-200">
-                                            No IMG
+                                            {t('products.noImage')}
                                         </div>
                                     )}
                                 </td>

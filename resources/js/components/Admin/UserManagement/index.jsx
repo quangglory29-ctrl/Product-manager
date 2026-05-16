@@ -131,7 +131,7 @@ export default function UserManagement({ locale = 'vi', t }) {
                             <tr key={user.id} className="border-t">
                                 <td className="px-4 py-3">{user.name}</td>
                                 <td className="px-4 py-3">{user.email}</td>
-                                <td className="px-4 py-3">{Array.isArray(user.roles) ? user.roles.join(', ') : 'User'}</td>
+                                <td className="px-4 py-3">{Array.isArray(user.roles) && user.roles.length > 0 ? user.roles.join(', ') : t('users.notAssigned')}</td>
                                 <td className="px-4 py-3 space-x-2">
                                     <button onClick={() => openEdit(user)} className="px-3 py-1 bg-blue-600 text-white rounded">
                                         {t('common.edit')}
@@ -148,11 +148,11 @@ export default function UserManagement({ locale = 'vi', t }) {
 
             <div className="flex gap-2 mt-4">
                 <button disabled={page <= 1} onClick={() => setPage((prev) => Math.max(1, prev - 1))} className="px-3 py-1 border rounded disabled:opacity-50">
-                    {t('users.previous')}
+                    {t('common.previous')}
                 </button>
                 <span className="px-2 py-1">{t('users.page', { current: pagination.current_page, last: pagination.last_page })}</span>
                 <button disabled={page >= pagination.last_page} onClick={() => setPage((prev) => prev + 1)} className="px-3 py-1 border rounded disabled:opacity-50">
-                    {t('users.next')}
+                    {t('common.next')}
                 </button>
             </div>
 
@@ -161,12 +161,27 @@ export default function UserManagement({ locale = 'vi', t }) {
                     <div className="bg-white rounded-xl shadow-xl w-full max-w-lg">
                         <form onSubmit={handleUpdate} className="p-6 space-y-4">
                             <h2 className="text-xl font-bold">{t('users.editTitle')}</h2>
-                            <input value={formData.first_name} onChange={(event) => setFormData((prev) => ({ ...prev, first_name: event.target.value }))} className="w-full border rounded px-3 py-2" placeholder={t('profile.firstName')} required />
-                            <input value={formData.last_name} onChange={(event) => setFormData((prev) => ({ ...prev, last_name: event.target.value }))} className="w-full border rounded px-3 py-2" placeholder={t('profile.lastName')} required />
-                            <input type="email" value={formData.email} onChange={(event) => setFormData((prev) => ({ ...prev, email: event.target.value }))} className="w-full border rounded px-3 py-2" placeholder={t('users.email')} required />
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {t('profile.firstName')} <span className="text-red-500">*</span>
+                                </label>
+                                <input value={formData.first_name} onChange={(event) => setFormData((prev) => ({ ...prev, first_name: event.target.value }))} className="w-full border rounded px-3 py-2" placeholder={t('profile.firstName')} required />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {t('profile.lastName')} <span className="text-red-500">*</span>
+                                </label>
+                                <input value={formData.last_name} onChange={(event) => setFormData((prev) => ({ ...prev, last_name: event.target.value }))} className="w-full border rounded px-3 py-2" placeholder={t('profile.lastName')} required />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {t('users.email')} <span className="text-red-500">*</span>
+                                </label>
+                                <input type="email" value={formData.email} onChange={(event) => setFormData((prev) => ({ ...prev, email: event.target.value }))} className="w-full border rounded px-3 py-2" placeholder={t('users.email')} required />
+                            </div>
 
                             <div>
-                                <label className="block text-sm text-gray-600 mb-1">{t('users.role')}</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">{t('users.role')} <span className="text-red-500">*</span></label>
                                 <select value={formData.role} onChange={(event) => setFormData((prev) => ({ ...prev, role: event.target.value }))} className="w-full border rounded px-3 py-2" required>
                                     <option value="">{t('users.selectRole')}</option>
                                     {roleOptions.map((roleName) => (
