@@ -98,6 +98,12 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
 
     const handlePasswordSubmit = async (event) => {
         event.preventDefault();
+
+        if (passwordData.password.length < 8) {
+            Swal.fire(t('common.error'), t('common.passwordLength'), 'error');
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
@@ -128,17 +134,19 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">
             <div className="bg-white shadow-xl border border-gray-100 overflow-hidden">
-                <div className="p-6 border-b border-gray-100 flex items-center gap-4">
-                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
-                        {avatarPreview ? <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" /> : null}
+                {!isChangingPassword && (
+                    <div className="p-6 border-b border-gray-100 flex items-center gap-4">
+                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
+                            {avatarPreview ? <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" /> : null}
+                        </div>
+                        <div>
+                            <label className="inline-block px-4 py-2 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors">
+                                {t('profile.chooseAvatar')}
+                                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                            </label>
+                        </div>
                     </div>
-                    <div>
-                        <label className="inline-block px-4 py-2 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors">
-                            {t('profile.chooseAvatar')}
-                            <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-                        </label>
-                    </div>
-                </div>
+                )}
 
                 <div className="p-6">
                     <div className="mb-5 flex gap-2">
@@ -198,13 +206,13 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     {t('profile.newPassword')} <span className="text-red-500">*</span>
                                 </label>
-                                <input type="password" name="password" value={passwordData.password} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.newPassword')} required />
+                                <input type="password" name="password" value={passwordData.password} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.newPassword')} required minLength={8} />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     {t('profile.confirmPassword')} <span className="text-red-500">*</span>
                                 </label>
-                                <input type="password" name="password_confirmation" value={passwordData.password_confirmation} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.confirmPassword')} required />
+                                <input type="password" name="password_confirmation" value={passwordData.password_confirmation} onChange={handlePasswordChange} className="w-full border rounded-lg px-3 py-2" placeholder={t('profile.confirmPassword')} required minLength={8} />
                             </div>
                             <button type="submit" disabled={isSubmitting} className="px-5 py-2 bg-indigo-600 text-white rounded-lg">
                                 {isSubmitting ? t('profile.updating') : t('profile.tabPassword')}

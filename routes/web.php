@@ -10,12 +10,18 @@ Route::redirect('/products', '/vi/products');
 
 Route::prefix('{locale}')
     ->where(['locale' => 'en|vi'])
-    ->middleware(['setLocale', 'auth'])
+    ->middleware(['setLocale'])
     ->group(function () {
-        Route::view('/products', 'products')->name('products.index');
-        Route::view('/profile', 'products');
-        Route::view('/users', 'products')->middleware('role:Admin');
-        Route::view('/role-permissions', 'products')->middleware('role:Admin');
+        Route::view('/login', 'products')->name('login.localized');
+        Route::view('/register', 'products');
+        Route::view('/forgot-password', 'products');
+
+        Route::middleware('auth')->group(function () {
+            Route::view('/products', 'products')->name('products.index');
+            Route::view('/profile', 'products');
+            Route::view('/users', 'products')->middleware('role:Admin');
+            Route::view('/role-permissions', 'products')->middleware('role:Admin');
+        });
     });
 
 Route::get('/login', function () {

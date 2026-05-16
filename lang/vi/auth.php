@@ -22,4 +22,21 @@ return [
         'recaptcha_required' => 'reCAPTCHA là bắt buộc.',
         'recaptcha_invalid' => 'Phản hồi reCAPTCHA không hợp lệ.',
     ],
+    'attributes' => [
+        'token' => 'token',
+        'email' => 'email',
+        'password' => 'mật khẩu',
+        'password_confirmation' => 'xác nhận mật khẩu',
+    ],
+    'validation' => [
+        'token_required' => 'Vui lòng cung cấp token đặt lại mật khẩu.',
+        'email_required' => 'Vui lòng nhập email.',
+        'email_invalid' => 'Email không đúng định dạng.',
+        'password_confirmation_required' => 'Vui lòng nhập xác nhận mật khẩu.',
+        'password_required' => 'Vui lòng nhập mật khẩu mới.',
+        'password_confirmed' => 'Mật khẩu xác nhận không khớp.',
+        'password_min' => 'Mật khẩu mới phải có ít nhất :min ký tự.',
+        'password_mixed' => 'Mật khẩu mới phải có ít nhất một chữ hoa và một chữ thường.',
+        'password_numbers' => 'Mật khẩu mới phải có ít nhất một chữ số.',
+    ],
 ];

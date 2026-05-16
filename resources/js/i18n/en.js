@@ -10,6 +10,7 @@ export default {
     back: 'Back',
     previous: 'Previous',
     next: 'Next',
+    passwordLength: 'Password must be at least 8 characters.',
   },
   nav: {
     products: 'Products',

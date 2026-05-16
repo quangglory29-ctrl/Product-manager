@@ -23,6 +23,11 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (form.password.length < 8) {
+            Swal.fire(t('common.error'), t('common.passwordLength'), 'error');
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -88,6 +93,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                             name="password"
                             value={form.password}
                             onChange={handleChange}
+                            minLength={8}
                             className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 
@@ -113,6 +119,7 @@ export default function ResetPasswordForm({ locale, token = '', email = '', onGo
                             name="password_confirmation"
                             value={form.password_confirmation}
                             onChange={handleChange}
+                            minLength={8}
                             className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 

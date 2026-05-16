@@ -10,6 +10,7 @@ export default {
     back: 'Quay lại',
     previous: 'Trước',
     next: 'Tiếp',
+    passwordLength: 'Mật khẩu phải có ít nhất 8 ký tự.',
   },
   nav: {
     products: 'Sản phẩm',

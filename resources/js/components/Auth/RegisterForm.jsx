@@ -35,6 +35,12 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
         setError('');
         setErrorDetails([]);
         setMessage('');
+
+        if (form.password.length < 8) {
+            Swal.fire(t('common.error'), t('common.passwordLength'), 'error');
+            return;
+        }
+
         setLoading(true);
 
         const captchaToken = captchaRef.current?.getResponse();
@@ -138,6 +144,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             name="password"
                             value={form.password}
                             onChange={handleChange}
+                            minLength={8}
                             className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 
@@ -163,6 +170,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             name="password_confirmation"
                             value={form.password_confirmation}
                             onChange={handleChange}
+                            minLength={8}
                             className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
 

@@ -22,5 +22,21 @@ return [
         'recaptcha_required' => 'reCAPTCHA is required.',
         'recaptcha_invalid' => 'Invalid reCAPTCHA response.',
     ],
-
+    'attributes' => [
+        'token' => 'token',
+        'email' => 'email',
+        'password' => 'password',
+        'password_confirmation' => 'password confirmation',
+    ],
+    'validation' => [
+        'token_required' => 'Please provide the reset password token.',
+        'email_required' => 'Please enter your email.',
+        'email_invalid' => 'Please enter a valid email address.',
+        'password_confirmation_required' => 'Please enter password confirmation.',
+        'password_required' => 'Please enter a new password.',
+        'password_confirmed' => 'The password confirmation does not match.',
+        'password_min' => 'The new password must be at least :min characters.',
+        'password_mixed' => 'The new password must contain at least one uppercase and one lowercase letter.',
+        'password_numbers' => 'The new password must contain at least one number.',
+    ],
 ];
