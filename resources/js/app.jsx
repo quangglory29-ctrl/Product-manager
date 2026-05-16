@@ -13,6 +13,7 @@ import UserBar from './components/Auth/UserBar';
 import RolePermissionManager from './components/Admin/RolePermissionManager';
 import Profile from './components/Profile';
 import UserManagement from './components/Admin/UserManagement';
+import LanguageSwitcher from './components/Common/LanguageSwitcher';
 import { createTranslator } from './i18n';
 
 const GUEST_ROUTES = ['login', 'register', 'forgot-password'];
@@ -61,6 +62,19 @@ export default function App() {
         if (expectedPath && window.location.pathname !== expectedPath) {
             const method = replace ? 'replaceState' : 'pushState';
             window.history[method]({ page: nextPage }, '', expectedPath);
+        }
+    };
+
+    const switchLocale = (nextLocale) => {
+        if (nextLocale === locale) {
+            return;
+        }
+
+        setLocale(nextLocale);
+
+        const nextPath = buildPath(nextLocale, page);
+        if (nextPath) {
+            window.history.pushState({ page }, '', nextPath);
         }
     };
 
@@ -154,12 +168,21 @@ export default function App() {
             {user && (
                 <UserBar
                     user={user}
+                    locale={locale}
+                    onLocaleChange={switchLocale}
                     onLogout={handleLogout}
                     onGoAdminPermissions={() => navigateTo('role-permissions')}
                     onGoProducts={() => navigateTo('products')}
                     onGoProfile={() => navigateTo('profile')}
                     onGoUserManagement={() => navigateTo('users')}
                     t={t}
+                />
+            )}
+
+            {!user && (
+                <LanguageSwitcher
+                    locale={locale}
+                    onLocaleChange={switchLocale}
                 />
             )}
 

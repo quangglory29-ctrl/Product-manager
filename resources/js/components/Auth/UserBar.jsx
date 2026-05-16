@@ -1,6 +1,16 @@
 import React from 'react';
 
-export default function UserBar({ user, onLogout, onGoAdminPermissions, onGoProducts, onGoProfile, onGoUserManagement, t }) {
+export default function UserBar({
+    user,
+    locale,
+    onLocaleChange,
+    onLogout,
+    onGoAdminPermissions,
+    onGoProducts,
+    onGoProfile,
+    onGoUserManagement,
+    t,
+}) {
     const isAdmin = user?.roles?.includes('Admin') === true;
 
     return (
@@ -17,7 +27,7 @@ export default function UserBar({ user, onLogout, onGoAdminPermissions, onGoProd
                     <div className="hidden sm:block">
                         <div className="text-sm font-bold text-gray-800 leading-tight">{user?.name}</div>
                         <div className="text-[10px] text-blue-600 font-bold uppercase tracking-wider">
-                            {user?.roles?.join(', ') || 'User'}
+                            {user?.roles && user.roles.length > 0 ? user.roles.join(', ') : t('users.notAssigned')}
                         </div>
                     </div>
                 </div>
@@ -42,12 +52,24 @@ export default function UserBar({ user, onLogout, onGoAdminPermissions, onGoProd
                 </nav>
             </div>
 
-            <button
-                onClick={onLogout}
-                className="px-5 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-bold hover:bg-red-600 hover:text-white hover:shadow-lg hover:shadow-red-200 transition-all duration-300"
-            >
-                {t('nav.logout')}
-            </button>
+            <div className="flex items-center gap-3">
+                <select
+                    value={locale}
+                    onChange={(event) => onLocaleChange?.(event.target.value)}
+                    className="px-3 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-700 bg-white focus:border-blue-500 focus:outline-none"
+                    aria-label="Language switch"
+                >
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                </select>
+
+                <button
+                    onClick={onLogout}
+                    className="px-5 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-bold hover:bg-red-600 hover:text-white hover:shadow-lg hover:shadow-red-200 transition-all duration-300"
+                >
+                    {t('nav.logout')}
+                </button>
+            </div>
         </div>
     );
 }
