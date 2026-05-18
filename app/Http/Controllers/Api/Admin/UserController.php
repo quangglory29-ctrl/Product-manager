@@ -19,7 +19,7 @@ class UserController extends Controller
 
         return response()->json([
             'data' => collect($users->items())
-                ->map(fn (User $user) => (new UserResource($user))->resolve())
+                ->map(fn(User $user) => (new UserResource($user))->resolve())
                 ->values(),
             'pagination' => [
                 'current_page' => $users->currentPage(),

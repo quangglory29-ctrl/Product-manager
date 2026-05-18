@@ -67,7 +67,7 @@ class SetupAdminCommand extends Command
 
         // 5. Create or update Admin User
         $user = User::firstOrNew(['email' => $email]);
-        $isNewUser = ! $user->exists;
+        $isNewUser = !$user->exists;
 
         $payload = [
             'password' => Hash::make($password),

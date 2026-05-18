@@ -17,13 +17,6 @@ class RegisterController extends Controller
     ) {
     }
 
-    public function create()
-    {
-        return response()->json([
-            'message' => __('auth.endpoints.register'),
-        ]);
-    }
-
     public function store(RegisterRequest $request)
     {
         $user = $this->registrationService->register($request->validated());
@@ -41,13 +34,27 @@ class RegisterController extends Controller
         try {
             $this->emailVerificationService->verify($request->query('token'));
 
-            return response()->json([
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => __('auth.email_confirmed'),
+                ]);
+            }
+
+            return view('auth.confirm-email-response', [
+                'success' => true,
                 'message' => __('auth.email_confirmed'),
             ]);
         } catch (Exception $e) {
-            return response()->json([
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+
+            return view('auth.confirm-email-response', [
+                'success' => false,
                 'message' => $e->getMessage(),
-            ], 422);
+            ]);
         }
     }
 }
