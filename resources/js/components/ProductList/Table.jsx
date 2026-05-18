@@ -1,6 +1,9 @@
 import React from 'react';
 
-export default function Table({ products, onEdit, onDelete, t }) {
+export default function Table({ products, onEdit, onDelete, user, t }) {
+    const canEdit = user?.permissions?.includes('update product') === true;
+    const canDelete = user?.permissions?.includes('delete product') === true;
+
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -75,19 +78,23 @@ export default function Table({ products, onEdit, onDelete, t }) {
 
                                 <td className="p-4 text-right">
                                     <div className="flex justify-end gap-2">
-                                        <button
-                                            onClick={() => onEdit(product)}
-                                            className="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
-                                        >
-                                            {t('common.edit')}
-                                        </button>
+                                        {canEdit && (
+                                            <button
+                                                onClick={() => onEdit(product)}
+                                                className="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
+                                            >
+                                                {t('common.edit')}
+                                            </button>
+                                        )}
 
-                                        <button
-                                            onClick={() => onDelete(product.id, product.name)}
-                                            className="text-gray-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors"
-                                        >
-                                            {t('common.delete')}
-                                        </button>
+                                        {canDelete && (
+                                            <button
+                                                onClick={() => onDelete(product.id, product.name)}
+                                                className="text-gray-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors"
+                                            >
+                                                {t('common.delete')}
+                                            </button>
+                                        )}
                                     </div>
                                 </td>
                             </tr>

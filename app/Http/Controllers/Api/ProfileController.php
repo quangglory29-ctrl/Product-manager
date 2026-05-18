@@ -15,7 +15,7 @@ class ProfileController extends Controller
     public function show(Request $request)
     {
         return response()->json([
-            'data' => new UserResource($request->user()->loadMissing('roles')),
+            'data' => new UserResource($request->user()->loadMissing('role.permissions')),
         ]);
     }
 
@@ -38,7 +38,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'message' => __('profile.updated'),
-            'data' => new UserResource($user->fresh()->loadMissing('roles')),
+            'data' => new UserResource($user->fresh()->loadMissing('role.permissions')),
         ]);
     }
 

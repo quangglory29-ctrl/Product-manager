@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest, extractErrorMessages } from '../../services/api';
 import Swal from 'sweetalert2';
 
-export default function RolePermissionManager({ locale = 'vi', onBack, t }) {
+export default function RolePermissionManager({ locale = 'vi', onBack, onPermissionsUpdated, t }) {
     const [roles, setRoles] = useState([]);
     const [permissions, setPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState({});
@@ -83,6 +83,7 @@ export default function RolePermissionManager({ locale = 'vi', onBack, t }) {
                 showConfirmButton: false
             });
             await fetchRolesPermissions();
+            onPermissionsUpdated?.();
         } catch (err) {
             if (err.status !== 401) {
                 const messages = extractErrorMessages(err);

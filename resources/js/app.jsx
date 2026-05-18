@@ -228,12 +228,13 @@ export default function App() {
                 />
             )}
 
-            {user && page === 'products' && <ProductList locale={locale} t={t} />}
+            {user && page === 'products' && <ProductList locale={locale} user={user} t={t} />}
 
             {user && isAdmin && page === 'role-permissions' && (
                 <RolePermissionManager
                     locale={locale}
                     onBack={() => navigateTo('products')}
+                    onPermissionsUpdated={() => fetchMe(locale, 'role-permissions')}
                     t={t}
                 />
             )}

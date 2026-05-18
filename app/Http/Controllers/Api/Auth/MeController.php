@@ -12,7 +12,7 @@ class MeController extends Controller
     {
         return response()->json([
             'message' => __('auth.user_retrieved'),
-            'data' => new UserResource($request->user()->loadMissing('roles')),
+            'data' => new UserResource($request->user()->loadMissing('role.permissions')),
         ]);
     }
 }

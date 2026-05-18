@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ class UserController extends Controller
     public function index(string $locale)
     {
         $users = User::query()
-            ->with('roles')
+            ->with('role.permissions')
             ->latest('id')
             ->paginate(10);
 
@@ -47,11 +48,13 @@ class UserController extends Controller
             'email' => $validated['email'],
         ]);
 
-        $user->syncRoles([$validated['role']]);
+        $role = Role::query()->where('name', $validated['role'])->firstOrFail();
+        $user->role()->associate($role);
+        $user->save();
 
         return response()->json([
             'message' => __('admin.user_updated'),
-            'data' => new UserResource($user->fresh()->loadMissing('roles')),
+            'data' => new UserResource($user->fresh()->loadMissing('role.permissions')),
         ]);
     }
 
@@ -63,7 +66,7 @@ class UserController extends Controller
             ], 422);
         }
 
-        if ($user->hasRole('Admin') && User::role('Admin')->count() <= 1) {
+        if ($user->isAdmin() && $this->adminCount() <= 1) {
             return response()->json([
                 'message' => __('admin.cannot_delete_last_admin'),
             ], 422);
@@ -78,9 +81,18 @@ class UserController extends Controller
 
     private function wouldRemoveLastAdmin(User $user, string $nextRole): bool
     {
-        return $user->hasRole('Admin')
+        return $user->isAdmin()
             && $nextRole !== 'Admin'
-            && User::role('Admin')->count() <= 1;
+            && $this->adminCount() <= 1;
+    }
+
+    private function adminCount(): int
+    {
+        return User::query()
+            ->where(function ($query) {
+                $query->where('is_admin', true)
+                    ->orWhereHas('role', fn ($roleQuery) => $roleQuery->where('name', 'Admin'));
+            })
+            ->count();
     }
 }
-

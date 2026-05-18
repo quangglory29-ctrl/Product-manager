@@ -29,7 +29,7 @@ class UserRoleController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'roles' => $user->getRoleNames()->values(),
+                'role' => $user->role?->name,
             ],
         ]);
     }

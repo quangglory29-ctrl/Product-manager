@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SyncRolePermissionsRequest;
+use App\Models\Role;
 use App\Services\Authorization\RolePermissionService;
-use Spatie\Permission\Models\Role;
 
 class RolePermissionController extends Controller
 {

@@ -2,8 +2,8 @@
 
 namespace App\Services\Authorization;
 
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use App\Models\Permission;
+use App\Models\Role;
 
 class RolePermissionService
 {

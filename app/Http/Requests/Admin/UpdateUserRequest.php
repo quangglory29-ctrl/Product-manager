@@ -9,7 +9,7 @@ class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Admin') === true;
+        return $this->user()?->isAdmin() === true;
     }
 
     public function rules(): array

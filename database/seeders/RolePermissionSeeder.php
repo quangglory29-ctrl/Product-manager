@@ -2,19 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\Permission;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        // Xóa cache quyền của Spatie
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
-
-        // Tạo permissions
         $permissions = [
             'view products',
             'create product',
@@ -62,8 +57,5 @@ class RolePermissionSeeder extends Seeder
         $user->syncPermissions([
             'view products',
         ]);
-
-        // Xóa cache lại lần nữa sau khi seed
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }

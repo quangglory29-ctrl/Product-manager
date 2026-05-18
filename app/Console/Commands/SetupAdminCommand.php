@@ -2,12 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 class SetupAdminCommand extends Command
 {
@@ -35,10 +34,7 @@ class SetupAdminCommand extends Command
 
         $this->info('Starting setup...');
 
-        // 1. Clear cache
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
-
-        // 2. Create Permissions
+        // 1. Create Permissions
         $permissions = [
             'view products',
             'create product',
@@ -51,15 +47,15 @@ class SetupAdminCommand extends Command
             $this->line("Created/Checked permission: {$permission}");
         }
 
-        // 3. Create Roles
+        // 2. Create Roles
         $adminRole = Role::firstOrCreate(['name' => 'Admin']);
         $managerRole = Role::firstOrCreate(['name' => 'Manager']);
         $userRole = Role::firstOrCreate(['name' => 'User']);
 
         $this->line('Roles created/checked.');
 
-        // 4. Assign permissions to roles
-        $adminRole->syncPermissions(Permission::all());
+        // 3. Assign permissions to roles
+        $adminRole->syncPermissions(Permission::all()->pluck('name')->all());
         $managerRole->syncPermissions(['view products', 'create product', 'update product']);
         $userRole->syncPermissions(['view products']);
 
@@ -92,8 +88,8 @@ class SetupAdminCommand extends Command
             $this->info("User {$email} updated to Admin and email verified.");
         }
 
-        // Keep compatibility flag and role-based authorization in sync
-        $user->syncRoles(['Admin']);
+        $user->role()->associate($adminRole);
+        $user->save();
 
         $this->info('Setup completed successfully!');
     }

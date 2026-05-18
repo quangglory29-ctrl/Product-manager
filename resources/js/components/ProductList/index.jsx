@@ -6,7 +6,7 @@ import Pagination from './Pagination';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 
-export default function ProductList({ locale, t }) {
+export default function ProductList({ locale, user, t }) {
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
@@ -108,13 +108,14 @@ export default function ProductList({ locale, t }) {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
-            <Header onCreate={handleCreate} t={t} />
+            <Header onCreate={handleCreate} user={user} t={t} />
 
             <div className="bg-white shadow-sm border border-gray-100 overflow-hidden">
                 <Table
                     products={products}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
+                    user={user}
                     t={t}
                 />
 

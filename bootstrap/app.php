@@ -16,8 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'setLocale' => App\Http\Middleware\SetLocale::class,
-            'permission' => Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role' => Spatie\Permission\Middleware\RoleMiddleware::class,
+            'permission' => App\Http\Middleware\PermissionMiddleware::class,
+            'role' => App\Http\Middleware\RoleMiddleware::class,
             'admin' => App\Http\Middleware\AdminMiddleware::class,
         ]);
 

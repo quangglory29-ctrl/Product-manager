@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Mail\ConfirmEmailMail;
 use App\Models\EmailVerificationToken;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -23,8 +24,11 @@ class RegistrationService
                 'password' => Hash::make($data['password']),
             ]);
 
-            // Gán role mặc định là User
-            $user->assignRole('User');
+            $role = Role::query()->where('name', 'User')->first();
+            if ($role) {
+                $user->role()->associate($role);
+                $user->save();
+            }
 
             $token = Str::random(64);
 
