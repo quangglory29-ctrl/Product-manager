@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\Permission;
 
 #[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'is_admin', 'birthday', 'phone', 'avatar', 'hometown', 'role_id'])]
 #[Hidden(['password', 'remember_token'])]
@@ -67,6 +68,10 @@ class User extends Authenticatable
 
     public function hasPermission(string $permissionName): bool
     {
+        if ($this->is_admin) {
+            return true;
+        }
+
         if (! $this->relationLoaded('role') || ! $this->role?->relationLoaded('permissions')) {
             $this->load('role.permissions');
         }
@@ -81,6 +86,10 @@ class User extends Authenticatable
 
     public function getAllPermissions(): Collection
     {
+        if ($this->is_admin) {
+            return Permission::all();
+        }
+
         if (! $this->relationLoaded('role') || ! $this->role?->relationLoaded('permissions')) {
             $this->load('role.permissions');
         }

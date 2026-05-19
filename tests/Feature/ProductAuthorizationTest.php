@@ -19,7 +19,7 @@ class ProductAuthorizationTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_admin_user_without_roles_is_forbidden(): void
+    public function test_super_admin_user_without_roles_is_allowed(): void
     {
         // User with is_admin = true but NO roles assigned
         $admin = User::factory()->admin()->create([
@@ -34,14 +34,14 @@ class ProductAuthorizationTest extends TestCase
             'currency' => 'VND',
         ]);
 
-        // Should be forbidden because Gate::before is disabled
+        // Should be allowed because Super Admin bypasses all permissions
         $this->asApiUser($admin)
             ->getJson('/api/vi/products')
-            ->assertStatus(403);
+            ->assertStatus(200);
 
         $this->asApiUser($admin)
             ->deleteJson("/api/vi/products/{$product->id}")
-            ->assertStatus(403);
+            ->assertStatus(200);
     }
 
     public function test_admin_can_create_update_delete_and_view_products(): void

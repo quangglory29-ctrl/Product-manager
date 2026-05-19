@@ -73,11 +73,9 @@ export default function UserManagement({ locale = 'vi', t }) {
     };
 
     const openEdit = (user) => {
-        const primaryRole = Array.isArray(user.roles) && user.roles.includes('Admin')
-            ? 'Admin'
-            : Array.isArray(user.roles) && user.roles.length
+        const primaryRole = user.real_role || (Array.isArray(user.roles) && user.roles.length
                 ? user.roles[0]
-                : '';
+                : '');
 
         setEditingUser(user);
         setFormData({

@@ -11,7 +11,7 @@ export default function UserBar({
     onGoUserManagement,
     t,
 }) {
-    const isAdmin = user?.roles?.includes('Admin') === true;
+    const isAdmin = user?.is_admin === true;
 
     return (
         <div className="mb-8 flex items-center justify-between border border-gray-100 bg-white/80 backdrop-blur-md px-6 py-4 shadow-xl shadow-gray-200/50">

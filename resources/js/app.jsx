@@ -52,7 +52,7 @@ export default function App() {
 
     const t = useMemo(() => createTranslator(locale), [locale]);
 
-    const isAdmin = useMemo(() => user?.roles?.includes('Admin') === true, [user]);
+    const isAdmin = useMemo(() => user?.is_admin === true, [user]);
 
     const navigateTo = (nextPage, options = {}) => {
         const { replace = false } = options;
@@ -87,7 +87,7 @@ export default function App() {
             return 'products';
         }
 
-        if (authenticatedUser && ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.roles?.includes('Admin')) {
+        if (authenticatedUser && ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.is_admin) {
             return 'products';
         }
 

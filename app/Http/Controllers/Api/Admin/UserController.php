@@ -41,6 +41,29 @@ class UserController extends Controller
             ], 422);
         }
 
+        $isSelf = $user->id === $request->user()->id;
+
+        // Rule 1: Super admin cannot edit other super admins
+        if ($user->is_admin && $request->user()->is_admin && !$isSelf) {
+            return response()->json([
+                'message' => __('admin.cannot_modify_other_super_admin'),
+            ], 403);
+        }
+
+        // Rule 2: Standard admin cannot edit ANY other admin (super or standard)
+        if ($user->isAdmin() && !$request->user()->is_admin && !$isSelf) {
+            return response()->json([
+                'message' => __('admin.cannot_modify_other_admin'),
+            ], 403);
+        }
+
+        // Rule 3: Super admins cannot demote themselves
+        if ($user->is_admin && $isSelf && $validated['role'] !== 'Admin') {
+            return response()->json([
+                'message' => __('admin.cannot_demote_self_super_admin'),
+            ], 403);
+        }
+
         $user->update([
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
@@ -64,6 +87,20 @@ class UserController extends Controller
             return response()->json([
                 'message' => __('admin.cannot_delete_self'),
             ], 422);
+        }
+
+        // Rule 1: Super admins cannot delete other super admins
+        if ($user->is_admin && $request->user()->is_admin) {
+            return response()->json([
+                'message' => __('admin.cannot_modify_other_super_admin'),
+            ], 403);
+        }
+
+        // Rule 2: Standard admins cannot delete ANY other admins (super or standard)
+        if ($user->isAdmin() && !$request->user()->is_admin) {
+            return response()->json([
+                'message' => __('admin.cannot_modify_other_admin'),
+            ], 403);
         }
 
         if ($user->isAdmin() && $this->adminCount() <= 1) {

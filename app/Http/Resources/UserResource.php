@@ -20,8 +20,9 @@ class UserResource extends JsonResource
             'hometown' => $this->hometown,
             'avatar' => $this->avatar,
             'avatar_url' => $this->avatar ? asset('storage/' . $this->avatar) : null,
-            'role' => $this->role?->name,
-            'roles' => $this->getRoleNames()->values(),
+            'role' => $this->is_admin ? 'Super Admin' : $this->role?->name,
+            'real_role' => $this->role?->name,
+            'roles' => $this->is_admin ? collect(['Super Admin']) : $this->getRoleNames()->values(),
             'permissions' => $this->getAllPermissions()->pluck('name')->values(),
             'is_admin' => $this->isAdmin(),
         ];
