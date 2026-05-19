@@ -1,33 +1,34 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\RolePermissionController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Admin\UserRoleController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('products', [ProductController::class, 'index'])
-    ->middleware('permission:view products');
+Route::prefix('products')->group(function () {
+    Route::get('/', [ProductController::class, 'index'])
+        ->middleware('permission:view products');
 
-Route::post('products', [ProductController::class, 'store'])
-    ->middleware('permission:create product');
+    Route::post('/', [ProductController::class, 'store'])
+        ->middleware('permission:create product');
 
-Route::get('products/{product}', [ProductController::class, 'show'])
-    ->middleware('permission:view products');
+    Route::get('{product}', [ProductController::class, 'show'])
+        ->middleware('permission:view products');
 
-Route::put('products/{product}', [ProductController::class, 'update'])
-    ->middleware('permission:update product');
+    Route::match(['put', 'post'], '{product}', [ProductController::class, 'update'])
+        ->middleware('permission:update product');
 
-Route::post('products/{product}', [ProductController::class, 'update'])
-    ->middleware('permission:update product');
+    Route::delete('{product}', [ProductController::class, 'destroy'])
+        ->middleware('permission:delete product');
+});
 
-Route::delete('products/{product}', [ProductController::class, 'destroy'])
-    ->middleware('permission:delete product');
+Route::middleware('role:Admin')->prefix('admin')->group(function () {
+    Route::put('users/{user}/role', [UserRoleController::class, 'update']);
 
-Route::put('admin/users/{user}/role', [UserRoleController::class, 'update'])
-    ->middleware('role:Admin');
+    Route::apiResource('users', AdminUserController::class)
+        ->except(['store', 'show']);
 
-Route::get('admin/roles-permissions', [RolePermissionController::class, 'index'])
-    ->middleware('role:Admin');
-
-Route::put('admin/roles/{role:name}/permissions', [RolePermissionController::class, 'update'])
-    ->middleware('role:Admin');
+    Route::get('roles-permissions', [RolePermissionController::class, 'index']);
+    Route::put('roles/{role:name}/permissions', [RolePermissionController::class, 'update']);
+});

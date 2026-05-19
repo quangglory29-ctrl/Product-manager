@@ -5,11 +5,15 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignUserRoleRequest;
 use App\Models\User;
+use App\Services\Authorization\AdminUserGuardService;
 use App\Services\Authorization\UserRoleService;
 
 class UserRoleController extends Controller
 {
-    public function __construct(private UserRoleService $service)
+    public function __construct(
+        private readonly UserRoleService $service,
+        private readonly AdminUserGuardService $guard,
+    )
     {
     }
 
@@ -20,28 +24,12 @@ class UserRoleController extends Controller
     ) {
         $validated = $request->validated();
         $nextRole = $validated['role'];
+        $violation = $this->guard->validateUpdate($request->user(), $user, $nextRole);
 
-        $isSelf = $user->id === $request->user()->id;
-
-        // Rule 1: Super admin cannot edit other super admins
-        if ($user->is_admin && $request->user()->is_admin && !$isSelf) {
+        if ($violation) {
             return response()->json([
-                'message' => __('admin.cannot_modify_other_super_admin'),
-            ], 403);
-        }
-
-        // Rule 2: Standard admin cannot edit ANY other admin (super or standard)
-        if ($user->isAdmin() && !$request->user()->is_admin && !$isSelf) {
-            return response()->json([
-                'message' => __('admin.cannot_modify_other_admin'),
-            ], 403);
-        }
-
-        // Rule 3: Super admins cannot demote themselves
-        if ($user->is_admin && $isSelf && $nextRole !== 'Admin') {
-            return response()->json([
-                'message' => __('admin.cannot_demote_self_super_admin'),
-            ], 403);
+                'message' => __($violation['message_key']),
+            ], $violation['status']);
         }
 
         $user = $this->service->assignRole(
@@ -59,5 +47,4 @@ class UserRoleController extends Controller
             ],
         ]);
     }
-
 }
