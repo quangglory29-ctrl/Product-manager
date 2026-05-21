@@ -13,6 +13,7 @@ export default function UserBar({
     t,
 }) {
     const isAdmin = user?.is_admin === true;
+    const isSuperAdmin = user?.is_super_admin === true;
     const getNavButtonClass = (targetPage) =>
         `relative text-sm font-semibold transition-colors ${
             currentPage === targetPage
@@ -48,9 +49,11 @@ export default function UserBar({
                     </button>
                     {isAdmin && (
                         <div className="flex items-center gap-6 border-l border-gray-100 pl-6">
-                            <button onClick={onGoUserManagement} className={getNavButtonClass('users')}>
-                                {t('nav.users')}
-                            </button>
+                            {isSuperAdmin && (
+                                <button onClick={onGoUserManagement} className={getNavButtonClass('users')}>
+                                    {t('nav.users')}
+                                </button>
+                            )}
                             <button onClick={onGoAdminPermissions} className={getNavButtonClass('role-permissions')}>
                                 {t('nav.permissions')}
                             </button>

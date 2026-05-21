@@ -38,13 +38,6 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
         setError('');
         setFieldErrors({});
 
-        if (form.password.length < 8) {
-            setFieldErrors({
-                password: [t('common.passwordLength')],
-            });
-            return;
-        }
-
         setLoading(true);
         const captchaToken = captchaRef.current?.getResponse();
 
@@ -99,6 +92,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             {t('profile.firstName')} <span className="text-red-500">*</span>
                         </label>
                         <input
+                            type="text"
                             name="first_name"
                             value={form.first_name}
                             onChange={handleChange}
@@ -116,6 +110,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             {t('profile.lastName')} <span className="text-red-500">*</span>
                         </label>
                         <input
+                            type="text"
                             name="last_name"
                             value={form.last_name}
                             onChange={handleChange}
@@ -134,7 +129,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                         {t('auth.email')} <span className="text-red-500">*</span>
                     </label>
                     <input
-                        type="email"
+                        type="text"
                         name="email"
                         value={form.email}
                         onChange={handleChange}
@@ -158,7 +153,6 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             name="password"
                             value={form.password}
                             onChange={handleChange}
-                            minLength={8}
                             className={`w-full rounded-lg border pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
                                 getFieldError('password') ? 'border-red-500' : 'border-gray-300'
                             }`}
@@ -189,7 +183,6 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             name="password_confirmation"
                             value={form.password_confirmation}
                             onChange={handleChange}
-                            minLength={8}
                             className={`w-full rounded-lg border pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
                                 getFieldError('password_confirmation') ? 'border-red-500' : 'border-gray-300'
                             }`}

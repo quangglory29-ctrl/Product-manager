@@ -84,7 +84,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                         {t('auth.email')} <span className="text-red-500">*</span>
                     </label>
                     <input
-                        type="email"
+                        type="text"
                         name="email"
                         value={form.email}
                         onChange={handleChange}

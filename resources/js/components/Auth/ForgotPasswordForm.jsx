@@ -1,21 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { apiRequest, extractErrorMessages } from '../../services/api';
+import React, { useRef, useState } from 'react';
+import { apiRequest } from '../../services/api';
 import Swal from 'sweetalert2';
 import Captcha from '../Common/Captcha';
 
 export default function ForgotPasswordForm({ locale, onGoLogin, t }) {
     const [email, setEmail] = useState('');
+    const [error, setError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
 
+    const getFieldError = (field) => fieldErrors[field]?.[0] || '';
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
+        setFieldErrors({});
         setLoading(true);
 
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire(t('common.error'), t('auth.completeCaptcha'), 'error');
+            setError(t('auth.completeCaptcha'));
             setLoading(false);
             return;
         }
@@ -41,12 +47,11 @@ export default function ForgotPasswordForm({ locale, onGoLogin, t }) {
                 onGoLogin();
             });
         } catch (err) {
-            const messages = extractErrorMessages(err);
-            Swal.fire({
-                title: t('common.error'),
-                html: messages.join('<br>'),
-                icon: 'error'
-            });
+            const validationErrors = err.errors || {};
+            const hasValidationErrors = Object.keys(validationErrors).length > 0;
+
+            setFieldErrors(validationErrors);
+            setError(hasValidationErrors ? '' : (err.message || t('common.error')));
 
             captchaRef.current?.reset();
         } finally {
@@ -68,14 +73,28 @@ export default function ForgotPasswordForm({ locale, onGoLogin, t }) {
                     </label>
 
                     <input
-                        type="email"
+                        type="text"
+                        name="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        onChange={(e) => {
+                            setEmail(e.target.value);
+                            setFieldErrors({
+                                ...fieldErrors,
+                                email: [],
+                            });
+                            setError('');
+                        }}
+                        className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                            getFieldError('email') ? 'border-red-500' : 'border-gray-300'
+                        }`}
                     />
+                    {getFieldError('email') && (
+                        <p className="mt-1 text-sm text-red-600">{getFieldError('email')}</p>
+                    )}
                 </div>
 
                 <Captcha ref={captchaRef} locale={locale} />
+                {error && <p className="text-sm text-red-600">{error}</p>}
 
                 <button
                     type="submit"

@@ -34,6 +34,11 @@ class User extends Authenticatable
         return $this->hasRole('Admin');
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->is_admin && is_null($this->role_id);
+    }
+
     public function hasRole(string $roleName): bool
     {
         if (! $this->relationLoaded('role')) {

@@ -16,7 +16,15 @@ class RoleMiddleware
             return response()->json(['message' => 'Forbidden.'], 403);
         }
 
-        if ($user->isAdmin() || $user->hasRole($role)) {
+        if ($role === 'Super Admin') {
+            if ($user->isSuperAdmin()) {
+                return $next($request);
+            }
+
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
+        if ($user->isSuperAdmin() || $user->hasRole($role)) {
             return $next($request);
         }
 

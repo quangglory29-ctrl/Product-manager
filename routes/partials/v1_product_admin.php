@@ -23,12 +23,14 @@ Route::prefix('products')->group(function () {
         ->middleware('permission:delete product');
 });
 
-Route::middleware('role:Admin')->prefix('admin')->group(function () {
+Route::middleware('role:Super Admin')->prefix('admin')->group(function () {
     Route::put('users/{user}/role', [UserRoleController::class, 'update']);
 
     Route::apiResource('users', AdminUserController::class)
         ->except(['store', 'show']);
+});
 
+Route::middleware('role:Admin')->prefix('admin')->group(function () {
     Route::get('roles-permissions', [RolePermissionController::class, 'index']);
     Route::put('roles/{role:name}/permissions', [RolePermissionController::class, 'update']);
 });

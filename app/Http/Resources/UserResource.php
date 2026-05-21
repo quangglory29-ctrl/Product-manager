@@ -9,7 +9,7 @@ class UserResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $isSuperAdmin = $this->is_admin && is_null($this->role_id);
+        $isSuperAdmin = $this->isSuperAdmin();
         $roleName = $this->role?->name;
 
         return [

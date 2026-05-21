@@ -18,7 +18,8 @@ import { createTranslator } from './i18n';
 
 const GUEST_ROUTES = ['login', 'register', 'forgot-password'];
 const PROTECTED_ROUTES = ['products', 'role-permissions', 'profile', 'users'];
-const ADMIN_ROUTES = ['role-permissions', 'users'];
+const ADMIN_ROUTES = ['role-permissions'];
+const SUPER_ADMIN_ROUTES = ['users'];
 
 const getPathPage = (path) => {
     const parts = path.split('/').filter(Boolean);
@@ -53,6 +54,7 @@ export default function App() {
     const t = useMemo(() => createTranslator(locale), [locale]);
 
     const isAdmin = useMemo(() => user?.is_admin === true, [user]);
+    const isSuperAdmin = useMemo(() => user?.is_super_admin === true, [user]);
 
     const navigateTo = (nextPage, options = {}) => {
         const { replace = false } = options;
@@ -88,6 +90,10 @@ export default function App() {
         }
 
         if (authenticatedUser && ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.is_admin) {
+            return 'products';
+        }
+
+        if (authenticatedUser && SUPER_ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.is_super_admin) {
             return 'products';
         }
 
@@ -248,7 +254,7 @@ export default function App() {
                 />
             )}
 
-            {user && isAdmin && page === 'users' && (
+            {user && isSuperAdmin && page === 'users' && (
                 <UserManagement locale={locale} t={t} />
             )}
         </div>
