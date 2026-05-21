@@ -11,5 +11,6 @@ return [
     'cannot_delete_last_admin' => 'Không thể xóa admin cuối cùng.',
     'cannot_modify_other_super_admin' => 'Các Super Admin không thể sửa hoặc xóa lẫn nhau.',
     'cannot_modify_other_admin' => 'Các admin không thể chỉnh role và thông tin của nhau.',
+    'super_admin_cannot_modify_admin' => 'Super Admin không có quyền hạ role hoặc sửa thông tin của admin.',
     'cannot_demote_self_super_admin' => 'Super Admin không thể tự hạ quyền của chính mình.',
 ];

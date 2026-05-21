@@ -20,6 +20,8 @@ class UserController extends Controller
 
     public function index(string $locale)
     {
+        $this->authorize('viewAny', User::class);
+
         $users = User::query()
             ->with('role.permissions')
             ->where('is_admin', false)
@@ -41,6 +43,8 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, string $locale, User $user)
     {
+        $this->authorize('update', $user);
+
         $validated = $request->validated();
         $violation = $this->guard->validateUpdate(
             $request->user(),
@@ -71,6 +75,8 @@ class UserController extends Controller
 
     public function destroy(Request $request, string $locale, User $user)
     {
+        $this->authorize('delete', $user);
+
         $violation = $this->guard->validateDelete($request->user(), $user);
 
         if ($violation) {

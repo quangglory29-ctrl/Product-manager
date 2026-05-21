@@ -22,6 +22,8 @@ class UserRoleController extends Controller
         string $locale,
         User $user
     ) {
+        $this->authorize('update', $user);
+
         $validated = $request->validated();
         $nextRole = $validated['role'];
         $violation = $this->guard->validateUpdate($request->user(), $user, $nextRole);

@@ -24,17 +24,21 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => ['required', 'email'],
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'regex:/[a-z]/',
-                'regex:/[A-Z]/',
-                'regex:/[0-9]/',
-            ],
+            'password' => ['required', 'string'],
             'g-recaptcha-response' => app()->environment('testing')
                 ? ['nullable']
-                : ['required', 'captcha'], // tạm để test BE
+                : ['required', 'captcha'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'email.required' => __('auth.validation.email_required'),
+            'email.email' => __('auth.validation.email_invalid'),
+            'password.required' => __('auth.validation.password_required'),
+            'g-recaptcha-response.required' => __('auth.errors.recaptcha_required'),
+            'g-recaptcha-response.captcha' => __('auth.errors.recaptcha_invalid'),
         ];
     }
 }

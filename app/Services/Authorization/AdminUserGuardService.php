@@ -47,6 +47,10 @@ class AdminUserGuardService
 
     private function validateAdminTargetAccess(User $actor, User $target, bool $isSelf): ?array
     {
+        if ($actor->isSuperAdmin() && $target->hasRole('Admin') && ! $isSelf) {
+            return $this->error(403, 'admin.super_admin_cannot_modify_admin');
+        }
+
         if ($target->is_admin && $actor->is_admin && ! $isSelf) {
             return $this->error(403, 'admin.cannot_modify_other_super_admin');
         }

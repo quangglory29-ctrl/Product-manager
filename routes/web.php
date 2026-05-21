@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Models\User;
 
 Route::get('/', function () {
     return redirect('/vi/products');
@@ -19,7 +20,7 @@ Route::prefix('{locale}')
         Route::middleware('auth')->group(function () {
             Route::view('/products', 'products')->name('products.index');
             Route::view('/profile', 'products');
-            Route::view('/users', 'products')->middleware('role:Super Admin');
+            Route::view('/users', 'products')->middleware('can:viewAny,' . User::class);
             Route::view('/role-permissions', 'products')->middleware('role:Admin');
         });
     });

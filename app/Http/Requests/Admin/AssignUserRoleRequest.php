@@ -9,7 +9,9 @@ class AssignUserRoleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdmin() === true;
+        $targetUser = $this->route('user');
+
+        return $this->user()?->can('update', $targetUser) === true;
     }
 
     public function rules(): array

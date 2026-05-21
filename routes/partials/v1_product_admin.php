@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\RolePermissionController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Admin\UserRoleController;
+use App\Models\User;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,7 +24,7 @@ Route::prefix('products')->group(function () {
         ->middleware('permission:delete product');
 });
 
-Route::middleware('role:Super Admin')->prefix('admin')->group(function () {
+Route::prefix('admin')->middleware('can:viewAny,' . User::class)->group(function () {
     Route::put('users/{user}/role', [UserRoleController::class, 'update']);
 
     Route::apiResource('users', AdminUserController::class)
