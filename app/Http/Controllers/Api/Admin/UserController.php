@@ -22,6 +22,10 @@ class UserController extends Controller
     {
         $users = User::query()
             ->with('role.permissions')
+            ->where(function ($query) {
+                $query->where('is_admin', false)
+                    ->orWhereNotNull('role_id');
+            })
             ->latest('id')
             ->paginate(10);
 

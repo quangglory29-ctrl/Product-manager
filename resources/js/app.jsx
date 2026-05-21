@@ -169,6 +169,7 @@ export default function App() {
                 <UserBar
                     user={user}
                     locale={locale}
+                    currentPage={page}
                     onLocaleChange={switchLocale}
                     onLogout={handleLogout}
                     onGoAdminPermissions={() => navigateTo('role-permissions')}

@@ -88,7 +88,7 @@ class SetupAdminCommand extends Command
             $this->info("User {$email} updated to Admin and email verified.");
         }
 
-        $user->role()->associate($adminRole);
+        $user->role()->dissociate();
         $user->save();
 
         $this->info('Setup completed successfully!');

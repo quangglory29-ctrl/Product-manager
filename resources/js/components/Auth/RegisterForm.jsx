@@ -1,17 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { apiRequest, extractErrorMessages } from '../../services/api';
+import React, { useRef, useState } from 'react';
+import { apiRequest } from '../../services/api';
 import Swal from 'sweetalert2';
 import Captcha from '../Common/Captcha';
 
 export default function RegisterForm({ locale, onGoLogin, t }) {
-
-    const [errorDetails, setErrorDetails] = useState([]);
     const captchaRef = useRef(null);
-
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
-    const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
 
@@ -23,36 +19,43 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
         password_confirmation: '',
     });
 
+    const getFieldError = (field) => fieldErrors[field]?.[0] || '';
+
     const handleChange = (e) => {
         setForm({
             ...form,
             [e.target.name]: e.target.value,
         });
+        setFieldErrors({
+            ...fieldErrors,
+            [e.target.name]: [],
+        });
+        setError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        setErrorDetails([]);
-        setMessage('');
+        setFieldErrors({});
 
         if (form.password.length < 8) {
-            Swal.fire(t('common.error'), t('common.passwordLength'), 'error');
+            setFieldErrors({
+                password: [t('common.passwordLength')],
+            });
             return;
         }
 
         setLoading(true);
-
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire(t('common.error'), t('auth.completeCaptcha'), 'error');
+            setError(t('auth.completeCaptcha'));
             setLoading(false);
             return;
         }
 
         try {
-            const response = await apiRequest(`/api/${locale}/auth/register`, {
+            await apiRequest(`/api/${locale}/auth/register`, {
                 method: 'POST',
                 body: JSON.stringify({
                     ...form,
@@ -72,14 +75,11 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                 onGoLogin();
             });
         } catch (err) {
-            const messages = extractErrorMessages(err);
-            Swal.fire({
-                title: t('common.error'),
-                html: messages.join('<br>'),
-                icon: 'error'
-            });
+            const validationErrors = err.errors || {};
+            const hasValidationErrors = Object.keys(validationErrors).length > 0;
 
-            setFieldErrors(err.errors || {});
+            setFieldErrors(validationErrors);
+            setError(hasValidationErrors ? '' : (err.message || t('common.error')));
             captchaRef.current?.reset();
         } finally {
             setLoading(false);
@@ -92,7 +92,6 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                 {t('auth.registerTitle')}
             </h2>
 
-
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -103,8 +102,13 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             name="first_name"
                             value={form.first_name}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                                getFieldError('first_name') ? 'border-red-500' : 'border-gray-300'
+                            }`}
                         />
+                        {getFieldError('first_name') && (
+                            <p className="mt-1 text-sm text-red-600">{getFieldError('first_name')}</p>
+                        )}
                     </div>
 
                     <div>
@@ -115,8 +119,13 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             name="last_name"
                             value={form.last_name}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                                getFieldError('last_name') ? 'border-red-500' : 'border-gray-300'
+                            }`}
                         />
+                        {getFieldError('last_name') && (
+                            <p className="mt-1 text-sm text-red-600">{getFieldError('last_name')}</p>
+                        )}
                     </div>
                 </div>
 
@@ -129,8 +138,13 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                         name="email"
                         value={form.email}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                            getFieldError('email') ? 'border-red-500' : 'border-gray-300'
+                        }`}
                     />
+                    {getFieldError('email') && (
+                        <p className="mt-1 text-sm text-red-600">{getFieldError('email')}</p>
+                    )}
                 </div>
 
                 <div>
@@ -145,7 +159,9 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             value={form.password}
                             onChange={handleChange}
                             minLength={8}
-                            className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={`w-full rounded-lg border pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                                getFieldError('password') ? 'border-red-500' : 'border-gray-300'
+                            }`}
                         />
 
                         <button
@@ -157,6 +173,9 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
+                    {getFieldError('password') && (
+                        <p className="mt-1 text-sm text-red-600">{getFieldError('password')}</p>
+                    )}
                 </div>
 
                 <div>
@@ -171,28 +190,27 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                             value={form.password_confirmation}
                             onChange={handleChange}
                             minLength={8}
-                            className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={`w-full rounded-lg border pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                                getFieldError('password_confirmation') ? 'border-red-500' : 'border-gray-300'
+                            }`}
                         />
 
                         <button
                             type="button"
-                            onClick={() =>
-                                setShowConfirmPassword(!showConfirmPassword)
-                            }
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                             title={showConfirmPassword ? 'Hide password' : 'Show password'}
                         >
                             <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
+                    {getFieldError('password_confirmation') && (
+                        <p className="mt-1 text-sm text-red-600">{getFieldError('password_confirmation')}</p>
+                    )}
                 </div>
 
                 <Captcha ref={captchaRef} locale={locale} />
-                {fieldErrors.password_confirmation?.[0] && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {fieldErrors.password_confirmation[0]}
-                    </p>
-                )}
+                {error && <p className="text-sm text-red-600">{error}</p>}
 
                 <button
                     type="submit"
@@ -201,9 +219,6 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                 >
                     {loading ? t('auth.registering') : t('auth.registerButton')}
                 </button>
-
-
-
             </form>
 
             <hr className="my-5 border-gray-200" />

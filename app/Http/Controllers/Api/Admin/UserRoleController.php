@@ -43,7 +43,7 @@ class UserRoleController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $user->is_admin ? 'Super Admin' : $user->role?->name,
+                'role' => $user->is_admin && is_null($user->role_id) ? 'Super Admin' : $user->role?->name,
             ],
         ]);
     }

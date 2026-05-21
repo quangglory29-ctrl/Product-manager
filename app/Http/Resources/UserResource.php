@@ -9,6 +9,9 @@ class UserResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $isSuperAdmin = $this->is_admin && is_null($this->role_id);
+        $roleName = $this->role?->name;
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -20,11 +23,12 @@ class UserResource extends JsonResource
             'hometown' => $this->hometown,
             'avatar' => $this->avatar,
             'avatar_url' => $this->avatar ? asset('storage/' . $this->avatar) : null,
-            'role' => $this->is_admin ? 'Super Admin' : $this->role?->name,
-            'real_role' => $this->role?->name,
-            'roles' => $this->is_admin ? collect(['Super Admin']) : $this->getRoleNames()->values(),
+            'role' => $isSuperAdmin ? 'Super Admin' : $roleName,
+            'real_role' => $roleName,
+            'roles' => $isSuperAdmin ? collect(['Super Admin']) : $this->getRoleNames()->values(),
             'permissions' => $this->getAllPermissions()->pluck('name')->values(),
             'is_admin' => $this->isAdmin(),
+            'is_super_admin' => $isSuperAdmin,
         ];
     }
 }

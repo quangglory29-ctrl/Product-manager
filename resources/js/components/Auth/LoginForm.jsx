@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { apiRequest, extractErrorMessages } from '../../services/api';
-import Swal from 'sweetalert2';
+import React, { useRef, useState } from 'react';
+import { apiRequest } from '../../services/api';
 import Captcha from '../Common/Captcha';
 
 export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoForgotPassword, t }) {
@@ -11,29 +10,34 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
 
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
-    const [errorDetails, setErrorDetails] = useState([]);
-    const [success, setSuccess] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
+
+    const getFieldError = (field) => fieldErrors[field]?.[0] || '';
 
     const handleChange = (e) => {
         setForm({
             ...form,
             [e.target.name]: e.target.value,
         });
+        setFieldErrors({
+            ...fieldErrors,
+            [e.target.name]: [],
+        });
+        setError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        setErrorDetails([]);
-        setSuccess('');
+        setFieldErrors({});
         setLoading(true);
 
         const captchaToken = captchaRef.current?.getResponse();
 
         if (!captchaToken) {
-            Swal.fire(t('common.error'), t('auth.completeCaptcha'), 'error');
+            setError(t('auth.completeCaptcha'));
             setLoading(false);
             return;
         }
@@ -49,38 +53,30 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
             });
 
             localStorage.setItem('auth_token', response?.data?.token || '');
-
             captchaRef.current?.reset();
-
-            Swal.fire({
-                title: t('common.success'),
-                text: response?.message || 'Đăng nhập thành công!',
-                icon: 'success',
-                timer: 1500,
-                showConfirmButton: false
-            });
-
             await onLoginSuccess();
         } catch (err) {
-            const messages = extractErrorMessages(err);
-            Swal.fire({
-                title: t('common.error'),
-                html: messages.join('<br>'),
-                icon: 'error'
-            });
+            const apiFieldErrors = err.errors || {};
+            if (Object.keys(apiFieldErrors).length) {
+                setFieldErrors(apiFieldErrors);
+                setError('');
+            } else {
+                setFieldErrors({
+                    password: [err.message || t('common.error')],
+                });
+                setError('');
+            }
             captchaRef.current?.reset();
         } finally {
             setLoading(false);
         }
     };
 
-
     return (
         <div className="mx-auto mt-10 w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <h2 className="mb-5 text-center text-2xl font-semibold text-gray-800">
                 {t('auth.loginTitle')}
             </h2>
-
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
@@ -92,8 +88,13 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                         name="email"
                         value={form.email}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                            getFieldError('email') ? 'border-red-500' : 'border-gray-300'
+                        }`}
                     />
+                    {getFieldError('email') && (
+                        <p className="mt-1 text-sm text-red-600">{getFieldError('email')}</p>
+                    )}
                 </div>
 
                 <div>
@@ -107,7 +108,9 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                             name="password"
                             value={form.password}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={`w-full rounded-lg border pl-3 pr-10 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${
+                                getFieldError('password') ? 'border-red-500' : 'border-gray-300'
+                            }`}
                         />
 
                         <button
@@ -119,8 +122,12 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                             <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                         </button>
                     </div>
+                    {getFieldError('password') && (
+                        <p className="mt-1 text-sm text-red-600">{getFieldError('password')}</p>
+                    )}
                 </div>
                 <Captcha ref={captchaRef} locale={locale} />
+                {error && <p className="text-sm text-red-600">{error}</p>}
 
                 <button
                     type="submit"

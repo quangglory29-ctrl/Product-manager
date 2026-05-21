@@ -38,15 +38,17 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'first_name.required' => 'First name is required.',
-            'last_name.required' => 'Last name is required.',
-            'email.required' => 'Email is required.',
-            'email.email' => 'Email format is invalid.',
-            'email.unique' => 'Email already exists.',
-            'password.required' => 'Password is required.',
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.confirmed' => 'Password confirmation does not match.',
-            'password.regex' => 'Password must contain at least 1 lowercase letter, 1 uppercase letter and 1 number.',
+            'first_name.required' => __('auth.validation.register_first_name_required'),
+            'last_name.required' => __('auth.validation.register_last_name_required'),
+            'email.required' => __('auth.validation.register_email_required'),
+            'email.email' => __('auth.validation.register_email_invalid'),
+            'email.unique' => __('auth.validation.register_email_unique'),
+            'password.required' => __('auth.validation.register_password_required'),
+            'password.min' => __('auth.validation.register_password_min'),
+            'password.confirmed' => __('auth.validation.register_password_confirmed'),
+            'password.regex' => __('auth.validation.register_password_regex'),
+            'g-recaptcha-response.required' => __('auth.errors.recaptcha_required'),
+            'g-recaptcha-response.captcha' => __('auth.errors.recaptcha_invalid'),
         ];
     }
 }

@@ -10,7 +10,13 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if ($request->user()?->hasRole($role)) {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
+        if ($user->isAdmin() || $user->hasRole($role)) {
             return $next($request);
         }
 

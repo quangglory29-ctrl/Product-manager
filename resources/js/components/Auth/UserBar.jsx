@@ -3,6 +3,7 @@ import React from 'react';
 export default function UserBar({
     user,
     locale,
+    currentPage,
     onLocaleChange,
     onLogout,
     onGoAdminPermissions,
@@ -12,6 +13,12 @@ export default function UserBar({
     t,
 }) {
     const isAdmin = user?.is_admin === true;
+    const getNavButtonClass = (targetPage) =>
+        `relative text-sm font-semibold transition-colors ${
+            currentPage === targetPage
+                ? 'text-blue-600 after:absolute after:left-0 after:-bottom-2 after:h-0.5 after:w-full after:rounded-full after:bg-blue-600'
+                : 'text-gray-600 hover:text-blue-600'
+        }`;
 
     return (
         <div className="mb-8 flex items-center justify-between border border-gray-100 bg-white/80 backdrop-blur-md px-6 py-4 shadow-xl shadow-gray-200/50">
@@ -33,18 +40,18 @@ export default function UserBar({
                 </div>
 
                 <nav className="flex items-center gap-6">
-                    <button onClick={onGoProducts} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                    <button onClick={onGoProducts} className={getNavButtonClass('products')}>
                         {t('nav.products')}
                     </button>
-                    <button onClick={onGoProfile} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                    <button onClick={onGoProfile} className={getNavButtonClass('profile')}>
                         {t('nav.profile')}
                     </button>
                     {isAdmin && (
                         <div className="flex items-center gap-6 border-l border-gray-100 pl-6">
-                            <button onClick={onGoUserManagement} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                            <button onClick={onGoUserManagement} className={getNavButtonClass('users')}>
                                 {t('nav.users')}
                             </button>
-                            <button onClick={onGoAdminPermissions} className="text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                            <button onClick={onGoAdminPermissions} className={getNavButtonClass('role-permissions')}>
                                 {t('nav.permissions')}
                             </button>
                         </div>
