@@ -34,7 +34,7 @@ class AdminUserListingTest extends TestCase
             'role_id' => null,
         ]);
 
-        $normalAdmin = User::factory()->admin()->create([
+        $normalAdmin = User::factory()->create([
             'email_verified_at' => now(),
         ]);
         $normalAdmin->role()->associate($adminRole);

@@ -50,6 +50,9 @@ export default function App() {
     const [user, setUser] = useState(null);
     const [resetToken, setResetToken] = useState('');
     const [resetEmail, setResetEmail] = useState('');
+    const [intendedPage, setIntendedPage] = useState(
+        PROTECTED_ROUTES.includes(initial.page) ? initial.page : null,
+    );
 
     const t = useMemo(() => createTranslator(locale), [locale]);
 
@@ -105,9 +108,15 @@ export default function App() {
             const response = await apiRequest(`/api/${currentLocale}/auth/me`);
             const currentUser = response.data;
             setUser(currentUser);
+            setIntendedPage(null);
             navigateTo(enforceRouteGuard(requestedPage, currentUser), { replace: true });
         } catch (error) {
             setUser(null);
+
+            if (PROTECTED_ROUTES.includes(requestedPage)) {
+                setIntendedPage(requestedPage);
+            }
+
             navigateTo(enforceRouteGuard(requestedPage, null), { replace: true });
         }
     };
@@ -115,6 +124,13 @@ export default function App() {
     useEffect(() => {
         const handleUnauthorized = () => {
             setUser(null);
+
+            const currentPage = getPathPage(window.location.pathname).page;
+
+            if (PROTECTED_ROUTES.includes(currentPage)) {
+                setIntendedPage(currentPage);
+            }
+
             navigateTo('login', { replace: true });
         };
 
@@ -197,7 +213,7 @@ export default function App() {
                 <LoginForm
                     locale={locale}
                     onLoginSuccess={async () => {
-                        await fetchMe(locale, 'products');
+                        await fetchMe(locale, intendedPage || 'products');
                     }}
                     onGoRegister={() => navigateTo('register')}
                     onGoForgotPassword={() => navigateTo('forgot-password')}
