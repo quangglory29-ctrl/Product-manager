@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import '../css/app.css';
 
@@ -15,153 +16,66 @@ import Profile from './components/Profile';
 import UserManagement from './components/Admin/UserManagement';
 import LanguageSwitcher from './components/Common/LanguageSwitcher';
 import { createTranslator } from './i18n';
+import { DEFAULT_LOCALE, getLocalizedPath, getPageFromPathname, isSupportedLocale } from './router/paths';
+import { GuestOnlyRoute, ProtectedRoute, SuperAdminRoute } from './router/RouteGuards';
 
-const GUEST_ROUTES = ['login', 'register', 'forgot-password'];
-const PROTECTED_ROUTES = ['products', 'role-permissions', 'profile', 'users'];
-const ADMIN_ROUTES = [];
-const SUPER_ADMIN_ROUTES = ['role-permissions', 'users'];
+function LocalizedApp() {
+    const { locale: routeLocale } = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
 
-const getPathPage = (path) => {
-    const parts = path.split('/').filter(Boolean);
-
-    if (!parts.length) {
-        return { locale: 'vi', page: 'login' };
+    if (!isSupportedLocale(routeLocale)) {
+        return <Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'login')} replace />;
     }
 
-    const maybeLocale = parts[0];
-    const locale = maybeLocale === 'en' || maybeLocale === 'vi' ? maybeLocale : 'vi';
-    const page = parts[1] || 'login';
+    const locale = routeLocale;
 
-    return { locale, page };
-};
-
-const buildPath = (locale, page) => {
-    if (page === 'reset-password') {
-        return null;
-    }
-
-    return `/${locale}/${page}`;
-};
-
-export default function App() {
-    const initial = getPathPage(window.location.pathname);
-    const [page, setPage] = useState(initial.page);
-    const [locale, setLocale] = useState(initial.locale);
     const [user, setUser] = useState(null);
-    const [resetToken, setResetToken] = useState('');
-    const [resetEmail, setResetEmail] = useState('');
-    const [intendedPage, setIntendedPage] = useState(
-        PROTECTED_ROUTES.includes(initial.page) ? initial.page : null,
-    );
-
+    const [authResolved, setAuthResolved] = useState(false);
     const t = useMemo(() => createTranslator(locale), [locale]);
 
-    const isAdmin = useMemo(() => user?.is_admin === true, [user]);
-    const isSuperAdmin = useMemo(() => user?.is_super_admin === true, [user]);
+    const currentPage = useMemo(() => getPageFromPathname(location.pathname), [location.pathname]);
 
-    const navigateTo = (nextPage, options = {}) => {
-        const { replace = false } = options;
-        setPage(nextPage);
-
-        const expectedPath = buildPath(locale, nextPage);
-        if (expectedPath && window.location.pathname !== expectedPath) {
-            const method = replace ? 'replaceState' : 'pushState';
-            window.history[method]({ page: nextPage }, '', expectedPath);
-        }
-    };
-
-    const switchLocale = (nextLocale) => {
-        if (nextLocale === locale) {
-            return;
-        }
-
-        setLocale(nextLocale);
-
-        const nextPath = buildPath(nextLocale, page);
-        if (nextPath) {
-            window.history.pushState({ page }, '', nextPath);
-        }
-    };
-
-    const enforceRouteGuard = (requestedPage, authenticatedUser) => {
-        if (!authenticatedUser && PROTECTED_ROUTES.includes(requestedPage)) {
-            return 'login';
-        }
-
-        if (authenticatedUser && GUEST_ROUTES.includes(requestedPage)) {
-            return 'products';
-        }
-
-        if (authenticatedUser && ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.is_admin) {
-            return 'products';
-        }
-
-        if (authenticatedUser && SUPER_ADMIN_ROUTES.includes(requestedPage) && !authenticatedUser.is_super_admin) {
-            return 'products';
-        }
-
-        return requestedPage;
-    };
-
-    const fetchMe = async (currentLocale, requestedPage) => {
+    const fetchMe = useCallback(async () => {
         try {
-            const response = await apiRequest(`/api/${currentLocale}/auth/me`);
-            const currentUser = response.data;
-            setUser(currentUser);
-            setIntendedPage(null);
-            navigateTo(enforceRouteGuard(requestedPage, currentUser), { replace: true });
+            const response = await apiRequest(`/api/${locale}/auth/me`);
+            setUser(response.data);
         } catch (error) {
             setUser(null);
-
-            if (PROTECTED_ROUTES.includes(requestedPage)) {
-                setIntendedPage(requestedPage);
-            }
-
-            navigateTo(enforceRouteGuard(requestedPage, null), { replace: true });
+        } finally {
+            setAuthResolved(true);
         }
-    };
+    }, [locale]);
+
+    useEffect(() => {
+        setAuthResolved(false);
+        fetchMe();
+    }, [fetchMe]);
 
     useEffect(() => {
         const handleUnauthorized = () => {
             setUser(null);
-
-            const currentPage = getPathPage(window.location.pathname).page;
-
-            if (PROTECTED_ROUTES.includes(currentPage)) {
-                setIntendedPage(currentPage);
-            }
-
-            navigateTo('login', { replace: true });
-        };
-
-        const handlePopState = () => {
-            const parsed = getPathPage(window.location.pathname);
-            setLocale(parsed.locale);
-            setPage(parsed.page);
-            fetchMe(parsed.locale, parsed.page);
+            setAuthResolved(true);
+            navigate(getLocalizedPath(locale, 'login'), {
+                replace: true,
+                state: { from: location },
+            });
         };
 
         window.addEventListener('unauthorized', handleUnauthorized);
-        window.addEventListener('popstate', handlePopState);
-
-        const resetMatch = window.location.pathname.match(/^\/reset-password\/([^/]+)$/);
-        if (resetMatch) {
-            const query = new URLSearchParams(window.location.search);
-            setResetToken(resetMatch[1]);
-            setResetEmail(query.get('email') || '');
-            setPage('reset-password');
-        } else {
-            const parsed = getPathPage(window.location.pathname);
-            setLocale(parsed.locale);
-            setPage(parsed.page);
-            fetchMe(parsed.locale, parsed.page);
-        }
 
         return () => {
             window.removeEventListener('unauthorized', handleUnauthorized);
-            window.removeEventListener('popstate', handlePopState);
         };
-    }, []);
+    }, [locale, location, navigate]);
+
+    const switchLocale = (nextLocale) => {
+        if (!isSupportedLocale(nextLocale) || nextLocale === locale) {
+            return;
+        }
+
+        navigate(getLocalizedPath(nextLocale, currentPage));
+    };
 
     const handleLogout = async () => {
         try {
@@ -182,7 +96,14 @@ export default function App() {
 
         localStorage.removeItem('auth_token');
         setUser(null);
-        navigateTo('login');
+        navigate(getLocalizedPath(locale, 'login'));
+    };
+
+    const handleLoginSuccess = async () => {
+        await fetchMe();
+
+        const redirectPath = location.state?.from?.pathname;
+        navigate(redirectPath || getLocalizedPath(locale, 'products'), { replace: true });
     };
 
     return (
@@ -191,89 +112,67 @@ export default function App() {
                 <UserBar
                     user={user}
                     locale={locale}
-                    currentPage={page}
+                    currentPage={currentPage}
                     onLocaleChange={switchLocale}
                     onLogout={handleLogout}
-                    onGoAdminPermissions={() => navigateTo('role-permissions')}
-                    onGoProducts={() => navigateTo('products')}
-                    onGoProfile={() => navigateTo('profile')}
-                    onGoUserManagement={() => navigateTo('users')}
+                    onGoAdminPermissions={() => navigate(getLocalizedPath(locale, 'role-permissions'))}
+                    onGoProducts={() => navigate(getLocalizedPath(locale, 'products'))}
+                    onGoProfile={() => navigate(getLocalizedPath(locale, 'profile'))}
+                    onGoUserManagement={() => navigate(getLocalizedPath(locale, 'users'))}
                     t={t}
                 />
             )}
 
-            {!user && (
-                <LanguageSwitcher
-                    locale={locale}
-                    onLocaleChange={switchLocale}
-                />
-            )}
+            {!user && <LanguageSwitcher locale={locale} onLocaleChange={switchLocale} />}
 
-            {!user && page === 'login' && (
-                <LoginForm
-                    locale={locale}
-                    onLoginSuccess={async () => {
-                        await fetchMe(locale, intendedPage || 'products');
-                    }}
-                    onGoRegister={() => navigateTo('register')}
-                    onGoForgotPassword={() => navigateTo('forgot-password')}
-                    t={t}
-                />
-            )}
-
-            {!user && page === 'register' && (
-                <RegisterForm
-                    locale={locale}
-                    onGoLogin={() => navigateTo('login')}
-                    t={t}
-                />
-            )}
-
-            {!user && page === 'forgot-password' && (
-                <ForgotPasswordForm
-                    locale={locale}
-                    onGoLogin={() => navigateTo('login')}
-                    onGoResetPassword={(token) => {
-                        setResetToken(token || '');
-                        setPage('reset-password');
-                    }}
-                    t={t}
-                />
-            )}
-
-            {!user && page === 'reset-password' && (
-                <ResetPasswordForm
-                    locale={locale}
-                    token={resetToken}
-                    email={resetEmail}
-                    onGoLogin={() => navigateTo('login')}
-                    t={t}
-                />
-            )}
-
-            {user && page === 'products' && <ProductList locale={locale} user={user} t={t} />}
-
-            {user && isSuperAdmin && page === 'role-permissions' && (
-                <RolePermissionManager
-                    locale={locale}
-                    onBack={() => navigateTo('products')}
-                    onPermissionsUpdated={() => fetchMe(locale, 'role-permissions')}
-                    t={t}
-                />
-            )}
-
-            {user && page === 'profile' && (
-                <Profile
-                    locale={locale}
-                    onProfileUpdated={(updatedUser) => setUser(updatedUser)}
-                    t={t}
-                />
-            )}
-
-            {user && isSuperAdmin && page === 'users' && (
-                <UserManagement locale={locale} t={t} />
-            )}
+            <Routes>
+                <Route path="login" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><LoginForm locale={locale} onLoginSuccess={handleLoginSuccess} onGoRegister={() => navigate(getLocalizedPath(locale, 'register'))} onGoForgotPassword={() => navigate(getLocalizedPath(locale, 'forgot-password'))} t={t} /></GuestOnlyRoute>} />
+                <Route path="register" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><RegisterForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
+                <Route path="forgot-password" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><ForgotPasswordForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
+                <Route path="products" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductList locale={locale} user={user} t={t} /></ProtectedRoute>} />
+                <Route path="profile" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><Profile locale={locale} onProfileUpdated={(updatedUser) => setUser(updatedUser)} t={t} /></ProtectedRoute>} />
+                <Route path="users" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><UserManagement locale={locale} t={t} /></SuperAdminRoute>} />
+                <Route path="role-permissions" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><RolePermissionManager locale={locale} onBack={() => navigate(getLocalizedPath(locale, 'products'))} onPermissionsUpdated={fetchMe} t={t} /></SuperAdminRoute>} />
+                <Route path="*" element={<Navigate to={getLocalizedPath(locale, 'products')} replace />} />
+            </Routes>
         </div>
+    );
+}
+
+function ResetPasswordPage() {
+    const { token } = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const query = useMemo(() => new URLSearchParams(location.search), [location.search]);
+
+    const localeFromQuery = query.get('locale');
+    const locale = isSupportedLocale(localeFromQuery) ? localeFromQuery : DEFAULT_LOCALE;
+    const email = query.get('email') || '';
+    const t = useMemo(() => createTranslator(locale), [locale]);
+
+    return (
+        <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+            <LanguageSwitcher locale={locale} onLocaleChange={(nextLocale) => {
+                if (isSupportedLocale(nextLocale)) {
+                    navigate(getLocalizedPath(nextLocale, 'login'));
+                }
+            }} />
+            <ResetPasswordForm locale={locale} token={token || ''} email={email} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} />
+        </div>
+    );
+}
+
+function AppRouter() {
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'products')} replace />} />
+                <Route path="/products" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'products')} replace />} />
+                <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+                <Route path="/:locale/*" element={<LocalizedApp />} />
+                <Route path="*" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'login')} replace />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
 
@@ -284,5 +183,5 @@ if (rootElement) {
         window.__APP_ROOT__ = createRoot(rootElement);
     }
 
-    window.__APP_ROOT__.render(<App />);
+    window.__APP_ROOT__.render(<AppRouter />);
 }

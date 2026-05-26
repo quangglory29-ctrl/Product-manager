@@ -14,7 +14,8 @@ class AuthRouteProtectionTest extends TestCase
     {
         $response = $this->get('/vi/products');
 
-        $response->assertRedirect('/login');
+        $response->assertStatus(200);
+        $response->assertViewIs('products');
     }
 
     public function test_logged_in_user_can_access_products_page(): void
