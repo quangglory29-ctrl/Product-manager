@@ -21,7 +21,7 @@ Route::prefix('{locale}')
             Route::view('/products', 'products')->name('products.index');
             Route::view('/profile', 'products');
             Route::view('/users', 'products')->middleware('can:viewAny,' . User::class);
-            Route::view('/role-permissions', 'products')->middleware('role:Admin');
+            Route::view('/role-permissions', 'products')->middleware('role:Super Admin');
         });
     });
 

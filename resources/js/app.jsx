@@ -18,8 +18,8 @@ import { createTranslator } from './i18n';
 
 const GUEST_ROUTES = ['login', 'register', 'forgot-password'];
 const PROTECTED_ROUTES = ['products', 'role-permissions', 'profile', 'users'];
-const ADMIN_ROUTES = ['role-permissions'];
-const SUPER_ADMIN_ROUTES = ['users'];
+const ADMIN_ROUTES = [];
+const SUPER_ADMIN_ROUTES = ['role-permissions', 'users'];
 
 const getPathPage = (path) => {
     const parts = path.split('/').filter(Boolean);
@@ -237,7 +237,7 @@ export default function App() {
 
             {user && page === 'products' && <ProductList locale={locale} user={user} t={t} />}
 
-            {user && isAdmin && page === 'role-permissions' && (
+            {user && isSuperAdmin && page === 'role-permissions' && (
                 <RolePermissionManager
                     locale={locale}
                     onBack={() => navigateTo('products')}

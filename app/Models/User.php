@@ -36,7 +36,7 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->is_admin && is_null($this->role_id);
+        return $this->is_admin;
     }
 
     public function hasRole(string $roleName): bool

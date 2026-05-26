@@ -47,16 +47,18 @@ export default function UserBar({
                     <button onClick={onGoProfile} className={getNavButtonClass('profile')}>
                         {t('nav.profile')}
                     </button>
-                    {isAdmin && (
+                    {isSuperAdmin && (
                         <div className="flex items-center gap-6 border-l border-gray-100 pl-6">
                             {isSuperAdmin && (
-                                <button onClick={onGoUserManagement} className={getNavButtonClass('users')}>
-                                    {t('nav.users')}
-                                </button>
+                                <>
+                                    <button onClick={onGoUserManagement} className={getNavButtonClass('users')}>
+                                        {t('nav.users')}
+                                    </button>
+                                    <button onClick={onGoAdminPermissions} className={getNavButtonClass('role-permissions')}>
+                                        {t('nav.permissions')}
+                                    </button>
+                                </>
                             )}
-                            <button onClick={onGoAdminPermissions} className={getNavButtonClass('role-permissions')}>
-                                {t('nav.permissions')}
-                            </button>
                         </div>
                     )}
                 </nav>
