@@ -1,0 +1,142 @@
+import React, { useEffect, useState } from 'react';
+import ProductForm from '../ProductForm';
+import Header from './Header';
+import Table from './Table';
+import Pagination from './Pagination';
+import Swal from 'sweetalert2';
+import { apiRequest } from '../../services/api';
+
+export default function ProductList({ locale, user, t }) {
+    const [products, setProducts] = useState([]);
+    const [pagination, setPagination] = useState({});
+    const [currentPage, setCurrentPage] = useState(1);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [editingProduct, setEditingProduct] = useState(null);
+
+    useEffect(() => {
+        fetchProducts(currentPage);
+    }, [currentPage, locale]);
+
+    const fetchProducts = async (page = 1) => {
+        setLoading(true);
+        setError(null);
+
+        try {
+            const data = await apiRequest(`/api/${locale}/products?page=${page}`);
+
+            setProducts(data.data || []);
+            setPagination(data.pagination || {});
+        } catch (err) {
+            if (err.status !== 401) {
+                Swal.fire({
+                    title: t('common.error'),
+                    text: err.message,
+                    icon: 'error'
+                });
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && newPage <= pagination.last_page) {
+            setCurrentPage(newPage);
+        }
+    };
+
+    const handleDelete = async (id, name) => {
+        const result = await Swal.fire({
+            title: t('products.confirmDelete'),
+            text: t('products.deleteText', { name }),
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: t('common.delete'),
+            cancelButtonText: t('common.cancel'),
+        });
+
+        if (!result.isConfirmed) return;
+
+        try {
+            const payload = await apiRequest(`/api/${locale}/products/${id}`, {
+                method: 'DELETE',
+            });
+
+            await Swal.fire({
+                title: t('common.success'),
+                text: payload.message || t('products.deleteSuccess'),
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false,
+            });
+
+            if (products.length === 1 && currentPage > 1) {
+                setCurrentPage(currentPage - 1);
+            } else {
+                fetchProducts(currentPage);
+            }
+        } catch (err) {
+            Swal.fire(t('common.error'), err.message || t('common.error'), 'error');
+        }
+    };
+
+    const handleCreate = () => {
+        setEditingProduct(null);
+        setIsFormOpen(true);
+    };
+
+    const handleEdit = (product) => {
+        setEditingProduct(product);
+        setIsFormOpen(true);
+    };
+
+    const handleSaveSuccess = () => {
+        fetchProducts(currentPage);
+    };
+
+    if (loading && products.length === 0) {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="container mx-auto px-4 py-8 max-w-7xl">
+            <Header onCreate={handleCreate} user={user} t={t} />
+
+            <div className="bg-white shadow-sm border border-gray-100 overflow-hidden">
+                <Table
+                    products={products}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    user={user}
+                    t={t}
+                />
+
+                <Pagination
+                    pagination={pagination}
+                    currentPage={currentPage}
+                    onPageChange={handlePageChange}
+                    t={t}
+                />
+            </div>
+
+            {isFormOpen && (
+                <ProductForm
+                    isOpen={isFormOpen}
+                    onClose={() => setIsFormOpen(false)}
+                    product={editingProduct}
+                    onSave={handleSaveSuccess}
+                    locale={locale}
+                    t={t}
+                />
+            )}
+        </div>
+    );
+}
