@@ -23,12 +23,8 @@ function LocalizedApp() {
     const { locale: routeLocale } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-
-    if (!isSupportedLocale(routeLocale)) {
-        return <Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'login')} replace />;
-    }
-
-    const locale = routeLocale;
+    const locale = isSupportedLocale(routeLocale) ? routeLocale : DEFAULT_LOCALE;
+    const invalidLocale = !isSupportedLocale(routeLocale);
 
     const [user, setUser] = useState(null);
     const [authResolved, setAuthResolved] = useState(false);
@@ -105,6 +101,10 @@ function LocalizedApp() {
         const redirectPath = location.state?.from?.pathname;
         navigate(redirectPath || getLocalizedPath(locale, 'products'), { replace: true });
     };
+
+    if (invalidLocale) {
+        return <Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'login')} replace />;
+    }
 
     return (
         <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>

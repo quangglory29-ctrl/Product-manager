@@ -4,7 +4,7 @@ import Header from './Header';
 import Table from './Table';
 import Pagination from './Pagination';
 import Swal from 'sweetalert2';
-import { apiRequest } from '../../services/api';
+import { apiRequest, downloadFile } from '../../services/api';
 
 export default function ProductList({ locale, user, t }) {
     const [products, setProducts] = useState([]);
@@ -89,6 +89,30 @@ export default function ProductList({ locale, user, t }) {
         setIsFormOpen(true);
     };
 
+    const handleExportCsv = async () => {
+        try {
+            await downloadFile(`/api/${locale}/products/export/csv`, 'products.csv');
+        } catch (err) {
+            Swal.fire(t('common.error'), err.message || 'Export CSV failed', 'error');
+        }
+    };
+
+    const handleExportExcel = async () => {
+        try {
+            await downloadFile(`/api/${locale}/products/export/excel`, 'products.xlsx');
+        } catch (err) {
+            Swal.fire(t('common.error'), err.message || 'Export Excel failed', 'error');
+        }
+    };
+
+    const handleExportPdf = async (product) => {
+        try {
+            await downloadFile(`/api/${locale}/products/${product.id}/pdf`, `product-${product.code}.pdf`);
+        } catch (err) {
+            Swal.fire(t('common.error'), err.message || 'Export PDF failed', 'error');
+        }
+    };
+
     const handleEdit = (product) => {
         setEditingProduct(product);
         setIsFormOpen(true);
@@ -108,13 +132,20 @@ export default function ProductList({ locale, user, t }) {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
-            <Header onCreate={handleCreate} user={user} t={t} />
+            <Header
+                onCreate={handleCreate}
+                onExportCsv={handleExportCsv}
+                onExportExcel={handleExportExcel}
+                user={user}
+                t={t}
+            />
 
             <div className="bg-white shadow-sm border border-gray-100 overflow-hidden">
                 <Table
                     products={products}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
+                    onExportPdf={handleExportPdf}
                     user={user}
                     t={t}
                 />
