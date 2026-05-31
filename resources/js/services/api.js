@@ -34,6 +34,52 @@ export async function apiRequest(url, options = {}) {
   return data;
 }
 
+export async function downloadFile(url, fallbackFilename = 'download') {
+  const token = localStorage.getItem('auth_token');
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Accept: '*/*',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  const contentType = response.headers.get('content-type') || '';
+
+  if (!response.ok) {
+    const data = contentType.includes('application/json')
+      ? await response.json().catch(() => ({}))
+      : {};
+
+    if (response.status === 401) {
+      localStorage.removeItem('auth_token');
+      window.dispatchEvent(new Event('unauthorized'));
+    }
+
+    throw {
+      status: response.status,
+      message: data.message || `Download failed with status ${response.status}.`,
+      errors: data.errors || {},
+      data,
+    };
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get('content-disposition') || '';
+  const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+  const filename = decodeURIComponent(match?.[1] || match?.[2] || fallbackFilename);
+  const blobUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = blobUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(blobUrl);
+}
+
 export function extractErrorMessages(error) {
     if (!error) {
         return [];

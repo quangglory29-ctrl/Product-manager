@@ -1,8 +1,13 @@
 import React from 'react';
 
-export default function Table({ products, onEdit, onDelete, user, t }) {
+export default function Table({ products, onEdit, onDelete, onExportPdf, user, t }) {
     const canEdit = user?.permissions?.includes('update product') === true;
     const canDelete = user?.permissions?.includes('delete product') === true;
+    const canView = user?.permissions?.includes('view products') === true;
+    const text = (key, fallback) => {
+        const value = t(key);
+        return value === key ? fallback : value;
+    };
 
     return (
         <div className="overflow-x-auto">
@@ -84,6 +89,15 @@ export default function Table({ products, onEdit, onDelete, user, t }) {
                                                 className="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
                                             >
                                                 {t('common.edit')}
+                                            </button>
+                                        )}
+
+                                        {canView && (
+                                            <button
+                                                onClick={() => onExportPdf(product)}
+                                                className="text-gray-400 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-colors"
+                                            >
+                                                {text('products.exportPdf', 'Xuất PDF')}
                                             </button>
                                         )}
 
