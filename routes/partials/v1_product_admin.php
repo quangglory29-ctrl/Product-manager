@@ -4,10 +4,12 @@ use App\Http\Controllers\Api\Admin\RolePermissionController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Admin\UserRoleController;
 use App\Models\User;
-use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\Shop\ProductController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ProductExportController;
-use App\Http\Controllers\Api\ProductPdfController;
+use App\Http\Controllers\Api\Shop\ProductExportController;
+use App\Http\Controllers\Api\Shop\ProductPdfController;
+use App\Http\Controllers\Api\Shop\CartController;
+use App\Http\Controllers\Api\Shop\OrderController;
 
 Route::prefix('products')->group(function () {
     Route::get('export/excel', [ProductExportController::class, 'excel'])
@@ -46,3 +48,21 @@ Route::middleware('role:Super Admin')->prefix('admin')->group(function () {
     Route::get('roles-permissions', [RolePermissionController::class, 'index']);
     Route::put('roles/{role:name}/permissions', [RolePermissionController::class, 'update']);
 });
+
+Route::prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'index']);
+    Route::post('{product}', [CartController::class, 'store']);
+    Route::put('{product}', [CartController::class, 'update']);
+    Route::delete('{product}', [CartController::class, 'destroy']);
+    Route::delete('/', [CartController::class, 'empty']);
+});
+
+Route::prefix('orders')->group(function () {
+    Route::post('checkout', [OrderController::class, 'checkout']);
+    Route::get('/', [OrderController::class, 'index']);
+    Route::get('{order}', [OrderController::class, 'show']);
+    Route::post('{order}/refund', [OrderController::class, 'refund']);
+    Route::get('{order}/receipt', [OrderController::class, 'receipt']);
+    Route::get('{order}/invoice', [OrderController::class, 'invoice']);
+});
+
