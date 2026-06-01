@@ -61,8 +61,10 @@ Route::prefix('orders')->group(function () {
     Route::post('checkout', [OrderController::class, 'checkout']);
     Route::get('/', [OrderController::class, 'index']);
     Route::get('{order}', [OrderController::class, 'show']);
+    Route::get('{order}/sync-status', [OrderController::class, 'syncStatus']);
     Route::post('{order}/refund', [OrderController::class, 'refund']);
     Route::get('{order}/receipt', [OrderController::class, 'receipt']);
     Route::get('{order}/invoice', [OrderController::class, 'invoice']);
 });
+
 

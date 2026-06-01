@@ -34,6 +34,55 @@ export async function apiRequest(url, options = {}) {
   return data;
 }
 
+export async function openInNewTab(url, fallbackTitle = 'document') {
+  const token = localStorage.getItem('auth_token');
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Accept: 'text/html,application/xhtml+xml',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  const contentType = response.headers.get('content-type') || '';
+
+  if (!response.ok) {
+    const data = contentType.includes('application/json')
+      ? await response.json().catch(() => ({}))
+      : {};
+
+    if (response.status === 401) {
+      localStorage.removeItem('auth_token');
+      window.dispatchEvent(new Event('unauthorized'));
+    }
+
+    throw {
+      status: response.status,
+      message: data.message || `Open failed with status ${response.status}.`,
+      errors: data.errors || {},
+      data,
+    };
+  }
+
+  const blob = await response.blob();
+  const blobUrl = window.URL.createObjectURL(blob);
+  const popup = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+
+  if (!popup) {
+    window.URL.revokeObjectURL(blobUrl);
+    throw {
+      status: 0,
+      message: 'Popup was blocked by the browser.',
+      errors: {},
+      data: {},
+    };
+  }
+
+  popup.document.title = fallbackTitle;
+  setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60_000);
+}
+
 export async function downloadFile(url, fallbackFilename = 'download') {
   const token = localStorage.getItem('auth_token');
 

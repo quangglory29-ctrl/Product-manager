@@ -9,12 +9,14 @@ use App\Mail\OrderCheckoutMail;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Services\Cart\CartService;
+use App\Services\Payment\CurrencyConverter;
 use App\Services\Payment\PaypalPaymentGateway;
 use App\Services\Payment\StripePaymentGateway;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 
@@ -22,6 +24,7 @@ class OrderController extends Controller
 {
     public function __construct(
         private CartService $cartService,
+        private CurrencyConverter $currencyConverter,
         private StripePaymentGateway $stripePaymentGateway,
         private PaypalPaymentGateway $paypalPaymentGateway,
     ) {
@@ -69,13 +72,20 @@ class OrderController extends Controller
 
         $validated = $request->validated();
         $order = DB::transaction(function () use ($request, $summary, $validated) {
+            $baseCurrency = $this->currencyConverter->baseCurrency();
+            $baseSubtotal = round($summary['items']->sum(function (CartItem $cartItem) {
+                $product = $cartItem->product;
+
+                return $product ? $this->currencyConverter->toBase($product->price, $product->currency) * $cartItem->quantity : 0;
+            }), 2);
+
             $order = Order::query()->create([
                 'user_id' => $request->user()->id,
                 'status' => Order::STATUS_IN_PROGRESS,
                 'payment_provider' => $validated['payment_provider'],
-                'currency' => $summary['currency'],
-                'subtotal' => $summary['subtotal'],
-                'total' => $summary['subtotal'],
+                'currency' => $baseCurrency,
+                'subtotal' => $baseSubtotal,
+                'total' => $baseSubtotal,
                 'email' => $validated['email'],
                 'phone' => $validated['phone'],
                 'shipping_address' => $validated['shipping_address'],
@@ -92,10 +102,10 @@ class OrderController extends Controller
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'product_code' => $product->code,
-                    'currency' => $product->currency ?: 'USD',
-                    'unit_price' => $product->price,
+                    'currency' => $order->currency,
+                    'unit_price' => $this->currencyConverter->toBase($product->price, $product->currency),
                     'quantity' => $cartItem->quantity,
-                    'total' => round($product->price * $cartItem->quantity, 2),
+                    'total' => round($this->currencyConverter->toBase($product->price, $product->currency) * $cartItem->quantity, 2),
                 ]);
             });
 
@@ -104,12 +114,12 @@ class OrderController extends Controller
             return $order->load('items');
         });
 
-        $successUrl = url("/{$request->route('locale')}/payment-result?order={$order->id}&status=success");
-        $cancelUrl = url("/{$request->route('locale')}/payment-result?order={$order->id}&status=failed");
+        $successUrl = $this->frontendUrl("/{$request->route('locale')}/payment-result?order={$order->id}&session_id={CHECKOUT_SESSION_ID}");
+        $cancelUrl = $this->frontendUrl("/{$request->route('locale')}/payment-result?order={$order->id}&status=failed");
 
         if ($order->payment_provider === 'paypal') {
-            $successUrl = url("/api/{$request->route('locale')}/orders/paypal/return?order={$order->id}");
-            $cancelUrl = url("/api/{$request->route('locale')}/orders/paypal/cancel?order={$order->id}");
+            $successUrl = $this->backendUrl("/api/{$request->route('locale')}/orders/paypal/return?order={$order->id}");
+            $cancelUrl = $this->backendUrl("/api/{$request->route('locale')}/orders/paypal/cancel?order={$order->id}");
         }
 
         $checkout = $this->gateway($order->payment_provider)->createCheckout($order, $successUrl, $cancelUrl);
@@ -166,6 +176,73 @@ class OrderController extends Controller
 
         return $pdf->download("invoice-{$order->order_number}.pdf");
     }
+    public function syncStatus(Request $request, string $locale, Order $order): JsonResponse
+    {
+        $this->authorizeOwner($request, $order);
+
+        if ($order->payment_provider !== 'stripe') {
+            return response()->json([
+                'message' => 'Sync is only supported for Stripe orders.',
+                'data' => new OrderResource($order->load('items')),
+            ]);
+        }
+
+        $sessionId = $request->query('session_id') ?: $order->provider_session_id;
+
+        if (! $sessionId) {
+            return response()->json([
+                'message' => 'Stripe session id is missing.',
+                'data' => new OrderResource($order->load('items')),
+            ], 422);
+        }
+
+        try {
+            $session = $this->stripePaymentGateway->fetchCheckoutSession($sessionId);
+
+            $paymentStatus = data_get($session, 'payment_status');
+            $sessionStatus = data_get($session, 'status');
+            $payload = array_merge($order->provider_payload ?? [], ['session_sync' => $session]);
+
+            if ($paymentStatus === 'paid') {
+                $order->forceFill([
+                    'status' => Order::STATUS_SUCCESS,
+                    'provider_session_id' => $session['id'] ?? $order->provider_session_id,
+                    'provider_payment_id' => data_get($session, 'payment_intent') ?: $order->provider_payment_id,
+                    'paid_at' => $order->paid_at ?: now(),
+                    'provider_payload' => $payload,
+                ])->save();
+            } elseif (in_array($sessionStatus, ['expired', 'canceled'], true) || $paymentStatus === 'unpaid') {
+                if (! in_array($order->status, [Order::STATUS_SUCCESS, Order::STATUS_REFUNDED], true)) {
+                    $order->forceFill([
+                        'status' => Order::STATUS_FAILED,
+                        'provider_payload' => $payload,
+                    ])->save();
+                }
+            } else {
+                $order->forceFill([
+                    'provider_session_id' => $session['id'] ?? $order->provider_session_id,
+                    'provider_payload' => $payload,
+                ])->save();
+            }
+        } catch (RuntimeException $exception) {
+            Log::warning('Stripe order sync failed', [
+                'order_id' => $order->id,
+                'session_id' => $sessionId,
+                'message' => $exception->getMessage(),
+            ]);
+
+            $order->forceFill([
+                'provider_payload' => array_merge($order->provider_payload ?? [], [
+                    'sync_error' => $exception->getMessage(),
+                ]),
+            ])->save();
+        }
+
+        return response()->json([
+            'message' => 'Order status synced.',
+            'data' => new OrderResource($order->fresh('items')),
+        ]);
+    }
 
     public function paypalReturn(Request $request)
     {
@@ -188,7 +265,7 @@ class OrderController extends Controller
             ])->save();
         }
 
-        return redirect("/{$request->route('locale')}/payment-result?order={$order->id}&status={$order->status}");
+        return redirect($this->frontendUrl("/{$request->route('locale')}/payment-result?order={$order->id}&status={$order->status}"));
     }
 
     public function paypalCancel(Request $request)
@@ -197,7 +274,19 @@ class OrderController extends Controller
 
         $order->forceFill(['status' => Order::STATUS_FAILED])->save();
 
-        return redirect("/{$request->route('locale')}/payment-result?order={$order->id}&status=failed");
+        return redirect($this->frontendUrl("/{$request->route('locale')}/payment-result?order={$order->id}&status=failed"));
+    }
+
+
+    private function frontendUrl(string $path): string
+    {
+        return rtrim((string) config('app.frontend_url', config('app.url')), '/') . '/' . ltrim($path, '/');
+    }
+
+
+    private function backendUrl(string $path): string
+    {
+        return rtrim((string) config('app.url'), '/') . '/' . ltrim($path, '/');
     }
 
     private function gateway(string $provider)
@@ -214,3 +303,4 @@ class OrderController extends Controller
         abort_unless($order->user_id === $request->user()->id, 403);
     }
 }
+

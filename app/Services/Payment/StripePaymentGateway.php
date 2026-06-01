@@ -54,6 +54,23 @@ class StripePaymentGateway implements PaymentGateway
             'provider_session_id' => $data['id'] ?? null,
         ];
     }
+    public function fetchCheckoutSession(string $sessionId): array
+    {
+        $secret = config('services.stripe.secret');
+
+        if (! $secret) {
+            throw new RuntimeException('Stripe secret key is not configured.');
+        }
+
+        $response = Http::withToken($secret)
+            ->get("https://api.stripe.com/v1/checkout/sessions/{$sessionId}");
+
+        if ($response->failed()) {
+            throw new RuntimeException($response->json('error.message') ?: 'Stripe checkout session could not be fetched.');
+        }
+
+        return $response->json();
+    }
 
     public function refund(Order $order): array
     {
@@ -81,4 +98,5 @@ class StripePaymentGateway implements PaymentGateway
         return $response->json();
     }
 }
+
 

@@ -25,9 +25,9 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
-            'g-recaptcha-response' => app()->environment('testing')
-                ? ['nullable']
-                : ['required', 'captcha'],
+            'g-recaptcha-response' => config('captcha.enabled', true)
+                ? ['required', 'captcha']
+                : ['nullable'],
         ];
     }
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ProductForm from '../ProductForm';
 import Header from './Header';
 import Table from './Table';
@@ -7,6 +8,7 @@ import Swal from 'sweetalert2';
 import { apiRequest, downloadFile } from '../../services/api';
 
 export default function ProductList({ locale, user, t }) {
+    const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
@@ -122,6 +124,10 @@ export default function ProductList({ locale, user, t }) {
         fetchProducts(currentPage);
     };
 
+    const handleViewDetail = (product) => {
+        navigate(`/${locale}/products/${product.id}`);
+    };
+
     if (loading && products.length === 0) {
         return (
             <div className="flex justify-center items-center h-64">
@@ -146,6 +152,7 @@ export default function ProductList({ locale, user, t }) {
                     onEdit={handleEdit}
                     onDelete={handleDelete}
                     onExportPdf={handleExportPdf}
+                    onViewDetail={handleViewDetail}
                     user={user}
                     t={t}
                 />

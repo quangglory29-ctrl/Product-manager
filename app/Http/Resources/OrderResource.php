@@ -25,6 +25,12 @@ class OrderResource extends JsonResource
             'paid_at' => optional($this->paid_at)?->toISOString(),
             'refunded_at' => optional($this->refunded_at)?->toISOString(),
             'created_at' => optional($this->created_at)?->toISOString(),
+            'provider_payload' => $this->provider_payload,
+            'error_message' => data_get($this->provider_payload, 'capture_error')
+                ?? data_get($this->provider_payload, 'webhook.error.message')
+                ?? data_get($this->provider_payload, 'webhook.resource.status_details.reason')
+                ?? data_get($this->provider_payload, 'webhook.resource.status_details')
+                ?? data_get($this->provider_payload, 'error.message'),
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
         ];
     }

@@ -13,6 +13,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
+    const captchaEnabled = window.CAPTCHA_ENABLED !== false;
 
     const getFieldError = (field) => fieldErrors[field]?.[0] || '';
 
@@ -34,9 +35,9 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
         setFieldErrors({});
         setLoading(true);
 
-        const captchaToken = captchaRef.current?.getResponse();
+        const captchaToken = captchaEnabled ? captchaRef.current?.getResponse() : '';
 
-        if (!captchaToken) {
+        if (captchaEnabled && !captchaToken) {
             setError(t('auth.completeCaptcha'));
             setLoading(false);
             return;
@@ -126,7 +127,7 @@ export default function LoginForm({ locale, onLoginSuccess, onGoRegister, onGoFo
                         <p className="mt-1 text-sm text-red-600">{getFieldError('password')}</p>
                     )}
                 </div>
-                <Captcha ref={captchaRef} locale={locale} />
+                {captchaEnabled && <Captcha ref={captchaRef} locale={locale} />}
                 {error && <p className="text-sm text-red-600">{error}</p>}
 
                 <button

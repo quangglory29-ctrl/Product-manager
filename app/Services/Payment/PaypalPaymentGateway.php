@@ -104,7 +104,7 @@ class PaypalPaymentGateway implements PaymentGateway
 
         $response = Http::withToken($this->accessToken())
             ->withHeaders(['Prefer' => 'return=representation'])
-            ->post($this->baseUrl() . "/v2/checkout/orders/{$paypalOrderId}/capture");
+            ->post($this->baseUrl() . "/v2/checkout/orders/{$paypalOrderId}/capture", (object) []);
 
         if ($response->failed()) {
             throw new RuntimeException($response->json('message') ?: 'PayPal capture failed.');

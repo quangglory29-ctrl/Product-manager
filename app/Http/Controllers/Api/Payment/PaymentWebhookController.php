@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class PaymentWebhookController extends Controller
@@ -19,6 +20,11 @@ class PaymentWebhookController extends Controller
         $secret = config('services.stripe.webhook_secret');
 
         if ($secret && ! $this->validStripeSignature($payload, $signature, $secret)) {
+            Log::warning('Stripe webhook signature invalid', [
+                'has_signature' => (bool) $signature,
+                'event_preview' => substr($payload, 0, 500),
+            ]);
+
             return response()->json(['message' => 'Invalid Stripe signature.'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -30,6 +36,13 @@ class PaymentWebhookController extends Controller
         if (! $orderId && ($object['id'] ?? null)) {
             $orderId = Order::query()->where('provider_session_id', $object['id'])->value('id');
         }
+
+        Log::info('Stripe webhook received', [
+            'type' => $type,
+            'order_id' => $orderId,
+            'object_id' => $object['id'] ?? null,
+            'payment_intent' => $object['payment_intent'] ?? null,
+        ]);
 
         if ($orderId && $order = Order::query()->find($orderId)) {
             match ($type) {
@@ -185,3 +198,5 @@ class PaymentWebhookController extends Controller
         return $verifyResponse->ok() && $verifyResponse->json('verification_status') === 'SUCCESS';
     }
 }
+
+

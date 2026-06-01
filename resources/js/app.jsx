@@ -15,6 +15,11 @@ import RolePermissionManager from './components/Admin/RolePermissionManager';
 import Profile from './components/Profile';
 import UserManagement from './components/Admin/UserManagement';
 import LanguageSwitcher from './components/Common/LanguageSwitcher';
+import ProductDetail from './components/Shop/ProductDetail';
+import CartPage from './components/Shop/CartPage';
+import CheckoutPage from './components/Shop/CheckoutPage';
+import OrderHistoryPage from './components/Shop/OrderHistoryPage';
+import PaymentResultPage from './components/Shop/PaymentResultPage';
 import { createTranslator } from './i18n';
 import { DEFAULT_LOCALE, getLocalizedPath, getPageFromPathname, isSupportedLocale } from './router/paths';
 import { GuestOnlyRoute, ProtectedRoute, SuperAdminRoute } from './router/RouteGuards';
@@ -28,20 +33,36 @@ function LocalizedApp() {
 
     const [user, setUser] = useState(null);
     const [authResolved, setAuthResolved] = useState(false);
+    const [cartCount, setCartCount] = useState(0);
     const t = useMemo(() => createTranslator(locale), [locale]);
 
     const currentPage = useMemo(() => getPageFromPathname(location.pathname), [location.pathname]);
+
+    const fetchCartSummary = useCallback(async () => {
+        try {
+            const response = await apiRequest(`/api/${locale}/cart`);
+            setCartCount(response.count || 0);
+            return response;
+        } catch (error) {
+            if (error.status !== 401) {
+                setCartCount(0);
+            }
+            return null;
+        }
+    }, [locale]);
 
     const fetchMe = useCallback(async () => {
         try {
             const response = await apiRequest(`/api/${locale}/auth/me`);
             setUser(response.data);
+            await fetchCartSummary();
         } catch (error) {
             setUser(null);
+            setCartCount(0);
         } finally {
             setAuthResolved(true);
         }
-    }, [locale]);
+    }, [locale, fetchCartSummary]);
 
     useEffect(() => {
         setAuthResolved(false);
@@ -51,6 +72,7 @@ function LocalizedApp() {
     useEffect(() => {
         const handleUnauthorized = () => {
             setUser(null);
+            setCartCount(0);
             setAuthResolved(true);
             navigate(getLocalizedPath(locale, 'login'), {
                 replace: true,
@@ -65,12 +87,22 @@ function LocalizedApp() {
         };
     }, [locale, location, navigate]);
 
+    const refreshCart = useCallback((payload) => {
+        if (payload && typeof payload.count === 'number') {
+            setCartCount(payload.count);
+            return;
+        }
+
+        fetchCartSummary();
+    }, [fetchCartSummary]);
+
     const switchLocale = (nextLocale) => {
         if (!isSupportedLocale(nextLocale) || nextLocale === locale) {
             return;
         }
 
-        navigate(getLocalizedPath(nextLocale, currentPage));
+        const targetPage = currentPage === 'product-detail' ? 'products' : currentPage;
+        navigate(getLocalizedPath(nextLocale, targetPage));
     };
 
     const handleLogout = async () => {
@@ -92,6 +124,7 @@ function LocalizedApp() {
 
         localStorage.removeItem('auth_token');
         setUser(null);
+        setCartCount(0);
         navigate(getLocalizedPath(locale, 'login'));
     };
 
@@ -113,12 +146,15 @@ function LocalizedApp() {
                     user={user}
                     locale={locale}
                     currentPage={currentPage}
+                    cartCount={cartCount}
                     onLocaleChange={switchLocale}
                     onLogout={handleLogout}
                     onGoAdminPermissions={() => navigate(getLocalizedPath(locale, 'role-permissions'))}
                     onGoProducts={() => navigate(getLocalizedPath(locale, 'products'))}
                     onGoProfile={() => navigate(getLocalizedPath(locale, 'profile'))}
                     onGoUserManagement={() => navigate(getLocalizedPath(locale, 'users'))}
+                    onGoCart={() => navigate(getLocalizedPath(locale, 'cart'))}
+                    onGoOrders={() => navigate(getLocalizedPath(locale, 'orders'))}
                     t={t}
                 />
             )}
@@ -129,7 +165,14 @@ function LocalizedApp() {
                 <Route path="login" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><LoginForm locale={locale} onLoginSuccess={handleLoginSuccess} onGoRegister={() => navigate(getLocalizedPath(locale, 'register'))} onGoForgotPassword={() => navigate(getLocalizedPath(locale, 'forgot-password'))} t={t} /></GuestOnlyRoute>} />
                 <Route path="register" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><RegisterForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
                 <Route path="forgot-password" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><ForgotPasswordForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
+
                 <Route path="products" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductList locale={locale} user={user} t={t} /></ProtectedRoute>} />
+                <Route path="products/:id" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductDetail locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
+                <Route path="cart" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><CartPage locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
+                <Route path="checkout" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><CheckoutPage locale={locale} user={user} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
+                <Route path="orders" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><OrderHistoryPage locale={locale} t={t} /></ProtectedRoute>} />
+                <Route path="payment-result" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><PaymentResultPage locale={locale} t={t} /></ProtectedRoute>} />
+
                 <Route path="profile" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><Profile locale={locale} onProfileUpdated={(updatedUser) => setUser(updatedUser)} t={t} /></ProtectedRoute>} />
                 <Route path="users" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><UserManagement locale={locale} t={t} /></SuperAdminRoute>} />
                 <Route path="role-permissions" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><RolePermissionManager locale={locale} onBack={() => navigate(getLocalizedPath(locale, 'products'))} onPermissionsUpdated={fetchMe} t={t} /></SuperAdminRoute>} />
