@@ -35,6 +35,20 @@ export async function apiRequest(url, options = {}) {
 }
 
 export async function openInNewTab(url, fallbackTitle = 'document') {
+  const popup = window.open('', '_blank');
+
+  if (!popup) {
+    throw {
+      status: 0,
+      message: 'Popup was blocked by the browser.',
+      errors: {},
+      data: {},
+    };
+  }
+
+  popup.document.title = fallbackTitle;
+  popup.document.body.innerHTML = '<p style="font-family: sans-serif; padding: 24px;">Loading...</p>';
+
   const token = localStorage.getItem('auth_token');
 
   const response = await fetch(url, {
@@ -57,6 +71,8 @@ export async function openInNewTab(url, fallbackTitle = 'document') {
       window.dispatchEvent(new Event('unauthorized'));
     }
 
+    popup.close();
+
     throw {
       status: response.status,
       message: data.message || `Open failed with status ${response.status}.`,
@@ -65,24 +81,12 @@ export async function openInNewTab(url, fallbackTitle = 'document') {
     };
   }
 
-  const blob = await response.blob();
-  const blobUrl = window.URL.createObjectURL(blob);
-  const popup = window.open(blobUrl, '_blank', 'noopener,noreferrer');
-
-  if (!popup) {
-    window.URL.revokeObjectURL(blobUrl);
-    throw {
-      status: 0,
-      message: 'Popup was blocked by the browser.',
-      errors: {},
-      data: {},
-    };
-  }
-
+  const html = await response.text();
+  popup.document.open();
+  popup.document.write(html);
+  popup.document.close();
   popup.document.title = fallbackTitle;
-  setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60_000);
 }
-
 export async function downloadFile(url, fallbackFilename = 'download') {
   const token = localStorage.getItem('auth_token');
 

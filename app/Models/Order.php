@@ -30,6 +30,7 @@ class Order extends Model
         'paid_at',
         'refunded_at',
         'provider_payload',
+        'refund_id',
     ];
 
     protected $casts = [
@@ -57,5 +58,14 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+    public function stripe()
+    {
+        return $this->hasOne(OrderStripe::class);
+    }
+
+    public function paypal()
+    {
+        return $this->hasOne(OrderPaypal::class);
     }
 }

@@ -67,7 +67,7 @@ export default function Table({ products, onEdit, onDelete, onExportPdf, onViewD
                                 <td className="p-4 text-gray-600 font-medium">
                                     {new Intl.NumberFormat('vi-VN', {
                                         style: 'currency',
-                                        currency: product.currency || 'VND',
+                                        currency: product.currency || 'USD',
                                     }).format(product.price)}
                                 </td>
 

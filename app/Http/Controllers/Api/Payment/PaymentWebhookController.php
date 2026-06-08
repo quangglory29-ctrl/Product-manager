@@ -172,9 +172,7 @@ class PaymentWebhookController extends Controller
 
         $clientId = config('services.paypal.client_id');
         $secret = config('services.paypal.secret');
-        $baseUrl = config('services.paypal.mode') === 'live'
-            ? 'https://api-m.paypal.com'
-            : 'https://api-m.sandbox.paypal.com';
+        $baseUrl = rtrim((string) config('services.paypal.base_url'), '/');
 
         $tokenResponse = Http::asForm()
             ->withBasicAuth($clientId, $secret)

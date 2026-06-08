@@ -10,9 +10,7 @@ class PaypalPaymentGateway implements PaymentGateway
 {
     private function baseUrl(): string
     {
-        return config('services.paypal.mode') === 'live'
-            ? 'https://api-m.paypal.com'
-            : 'https://api-m.sandbox.paypal.com';
+        return rtrim((string) config('services.paypal.base_url'), '/');
     }
 
     private function accessToken(): string
@@ -96,7 +94,9 @@ class PaypalPaymentGateway implements PaymentGateway
 
     public function capture(Order $order, ?string $providerOrderId = null): array
     {
-        $paypalOrderId = $providerOrderId ?: $order->provider_session_id;
+        $order->loadMissing('paypal');
+
+        $paypalOrderId = $providerOrderId ?: $order->paypal?->paypal_order_id;
 
         if (! $paypalOrderId) {
             throw new RuntimeException('PayPal order id is missing.');
@@ -115,7 +115,9 @@ class PaypalPaymentGateway implements PaymentGateway
 
     public function refund(Order $order): array
     {
-        $captureId = $order->provider_payment_id;
+        $order->loadMissing('paypal');
+
+        $captureId = $order->paypal?->capture_id;
 
         if (! $captureId) {
             throw new RuntimeException('PayPal capture id is missing.');

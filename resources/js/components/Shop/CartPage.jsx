@@ -8,7 +8,7 @@ export default function CartPage({ locale, t, onCartChanged }) {
     const navigate = useNavigate();
     const [items, setItems] = useState([]);
     const [subtotal, setSubtotal] = useState(0);
-    const [currency, setCurrency] = useState('VND');
+    const [currency, setCurrency] = useState('USD');
     const [loading, setLoading] = useState(true);
 
     const count = useMemo(() => items.reduce((sum, item) => sum + Number(item.quantity || 0), 0), [items]);
@@ -16,7 +16,7 @@ export default function CartPage({ locale, t, onCartChanged }) {
     const sync = (response) => {
         setItems(response.data || []);
         setSubtotal(response.subtotal || 0);
-        setCurrency(response.currency || 'VND');
+        setCurrency(response.currency || 'USD');
         onCartChanged?.(response);
     };
 
@@ -114,14 +114,14 @@ export default function CartPage({ locale, t, onCartChanged }) {
                                 <div className="min-w-0 flex-1">
                                     <div className="text-lg font-black text-gray-900">{item.product?.name}</div>
                                     <div className="mt-1 text-sm text-gray-500">{item.product?.code}</div>
-                                    <div className="mt-2 text-sm font-bold text-blue-600">{formatMoney(item.product?.price, item.product?.currency)}</div>
+                                    <div className="mt-2 text-sm font-bold text-blue-600">{formatMoney(item.product?.display_price ?? item.product?.price, item.product?.display_currency ?? item.product?.currency)}</div>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <button onClick={() => updateQuantity(item.product_id, item.quantity - 1)} className="h-10 w-10 rounded-full border border-gray-200 text-xl font-bold">-</button>
                                     <span className="min-w-8 text-center font-black text-gray-800">{item.quantity}</span>
                                     <button onClick={() => updateQuantity(item.product_id, item.quantity + 1)} className="h-10 w-10 rounded-full border border-gray-200 text-xl font-bold">+</button>
                                 </div>
-                                <div className="w-28 text-right font-black text-gray-900">{formatMoney(item.line_total, item.product?.currency)}</div>
+                                <div className="w-28 text-right font-black text-gray-900">{formatMoney(item.line_total, item.product?.display_currency ?? currency)}</div>
                                 <button onClick={() => removeItem(item.product_id)} className="rounded-xl bg-gray-100 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50">{fallbackText(t, 'cart.remove', 'Remove')}</button>
                             </div>
                         ))}

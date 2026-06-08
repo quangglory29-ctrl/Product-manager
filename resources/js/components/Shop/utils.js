@@ -1,7 +1,7 @@
-export function formatMoney(value, currency = 'VND') {
+export function formatMoney(value, currency = 'USD') {
     return new Intl.NumberFormat('vi-VN', {
         style: 'currency',
-        currency: currency || 'VND',
+        currency: currency || 'USD',
     }).format(Number(value || 0));
 }
 

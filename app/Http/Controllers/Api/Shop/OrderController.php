@@ -18,6 +18,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Models\OrderPaypal;
+use App\Models\OrderStripe;
 use RuntimeException;
 
 class OrderController extends Controller
@@ -33,7 +35,7 @@ class OrderController extends Controller
     public function index(Request $request): JsonResponse
     {
         $orders = Order::query()
-            ->with('items')
+            ->with(['items', 'stripe', 'paypal'])
             ->where('user_id', $request->user()->id)
             ->latest('id')
             ->paginate(10);
@@ -56,7 +58,7 @@ class OrderController extends Controller
         $this->authorizeOwner($request, $order);
 
         return response()->json([
-            'data' => new OrderResource($order->load('items')),
+            'data' => new OrderResource($order->load(['items', 'stripe', 'paypal'])),
         ]);
     }
 
@@ -124,11 +126,30 @@ class OrderController extends Controller
 
         $checkout = $this->gateway($order->payment_provider)->createCheckout($order, $successUrl, $cancelUrl);
 
+        if ($order->payment_provider === 'stripe') {
+            $order->stripe()->create([
+                'checkout_session_id' => $checkout['provider_session_id'] ?? null,
+                'payment_intent_id' => $checkout['payment_intent_id'] ?? null,
+                'checkout_url' => $checkout['checkout_url'] ?? null,
+                'payment_status' => $checkout['payment_status'] ?? null,
+                'raw_payload' => $checkout['raw_payload'] ?? $checkout,
+            ]);
+        }
+
+        if ($order->payment_provider === 'paypal') {
+            $order->paypal()->create([
+                'paypal_order_id' => $checkout['provider_session_id'] ?? null,
+                'approve_url' => $checkout['checkout_url'] ?? null,
+                'payment_status' => $checkout['payment_status'] ?? null,
+                'raw_payload' => $checkout['raw_payload'] ?? $checkout,
+            ]);
+        }
+
         Mail::to($order->email)->send(new OrderCheckoutMail($order->fresh('items')));
 
         return response()->json([
             'message' => 'Order created. Redirect to payment provider.',
-            'data' => new OrderResource($order->fresh('items')),
+            'data' => new OrderResource($order->fresh(['items', 'stripe', 'paypal'])),
             'checkout_url' => $checkout['checkout_url'],
         ], 201);
     }
@@ -143,17 +164,35 @@ class OrderController extends Controller
             ], 422);
         }
 
+        $order->loadMissing(['stripe', 'paypal']);
+
         $payload = $this->gateway($order->payment_provider)->refund($order);
+
+        $refundId = data_get($payload, 'id');
 
         $order->forceFill([
             'status' => Order::STATUS_REFUNDED,
             'refunded_at' => now(),
-            'provider_payload' => array_merge($order->provider_payload ?? [], ['refund' => $payload]),
+            'refund_id' => $refundId,
         ])->save();
+
+        if ($order->payment_provider === 'stripe') {
+            $order->stripe()->update([
+                'refund_id' => data_get($payload, 'id'),
+                'raw_payload' => array_merge($order->stripe?->raw_payload ?? [], ['refund' => $payload]),
+            ]);
+        }
+
+        if ($order->payment_provider === 'paypal') {
+            $order->paypal()->update([
+                'refund_id' => data_get($payload, 'id'),
+                'raw_payload' => array_merge($order->paypal?->raw_payload ?? [], ['refund' => $payload]),
+            ]);
+        }
 
         return response()->json([
             'message' => 'Refund requested successfully.',
-            'data' => new OrderResource($order->fresh('items')),
+            'data' => new OrderResource($order->fresh(['items', 'stripe', 'paypal'])),
         ]);
     }
 
@@ -187,7 +226,9 @@ class OrderController extends Controller
             ]);
         }
 
-        $sessionId = $request->query('session_id') ?: $order->provider_session_id;
+        $order->loadMissing('stripe');
+
+        $sessionId = $request->query('session_id') ?: $order->stripe?->checkout_session_id;
 
         if (! $sessionId) {
             return response()->json([
@@ -201,28 +242,45 @@ class OrderController extends Controller
 
             $paymentStatus = data_get($session, 'payment_status');
             $sessionStatus = data_get($session, 'status');
-            $payload = array_merge($order->provider_payload ?? [], ['session_sync' => $session]);
-
+            $payload = array_merge($order->stripe?->raw_payload ?? [], ['session_sync' => $session]);
             if ($paymentStatus === 'paid') {
                 $order->forceFill([
                     'status' => Order::STATUS_SUCCESS,
-                    'provider_session_id' => $session['id'] ?? $order->provider_session_id,
-                    'provider_payment_id' => data_get($session, 'payment_intent') ?: $order->provider_payment_id,
                     'paid_at' => $order->paid_at ?: now(),
-                    'provider_payload' => $payload,
                 ])->save();
+                $order->stripe()->updateOrCreate(
+                    ['order_id' => $order->id],
+                    [
+                        'checkout_session_id' => $session['id'] ?? $order->stripe?->checkout_session_id,
+                        'payment_intent_id' => data_get($session, 'payment_intent') ?: $order->stripe?->payment_intent_id,
+                        'payment_status' => $paymentStatus,
+                        'raw_payload' => $payload,
+                    ]
+                );
             } elseif (in_array($sessionStatus, ['expired', 'canceled'], true) || $paymentStatus === 'unpaid') {
                 if (! in_array($order->status, [Order::STATUS_SUCCESS, Order::STATUS_REFUNDED], true)) {
                     $order->forceFill([
                         'status' => Order::STATUS_FAILED,
-                        'provider_payload' => $payload,
                     ])->save();
+
+                    $order->stripe()->updateOrCreate(
+                        ['order_id' => $order->id],
+                        [
+                            'checkout_session_id' => $session['id'] ?? $order->stripe?->checkout_session_id,
+                            'payment_status' => $paymentStatus,
+                            'raw_payload' => $payload,
+                        ]
+                    );
                 }
             } else {
-                $order->forceFill([
-                    'provider_session_id' => $session['id'] ?? $order->provider_session_id,
-                    'provider_payload' => $payload,
-                ])->save();
+                $order->stripe()->updateOrCreate(
+                    ['order_id' => $order->id],
+                    [
+                        'checkout_session_id' => $session['id'] ?? $order->stripe?->checkout_session_id,
+                        'payment_status' => $paymentStatus,
+                        'raw_payload' => $payload,
+                    ]
+                );
             }
         } catch (RuntimeException $exception) {
             Log::warning('Stripe order sync failed', [
@@ -231,22 +289,26 @@ class OrderController extends Controller
                 'message' => $exception->getMessage(),
             ]);
 
-            $order->forceFill([
-                'provider_payload' => array_merge($order->provider_payload ?? [], [
-                    'sync_error' => $exception->getMessage(),
-                ]),
-            ])->save();
+            $order->stripe()->updateOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'raw_payload' => array_merge($order->stripe?->raw_payload ?? [], [
+                        'sync_error' => $exception->getMessage(),
+                    ]),
+                ]
+            );
         }
 
         return response()->json([
             'message' => 'Order status synced.',
-            'data' => new OrderResource($order->fresh('items')),
+            'data' => new OrderResource($order->fresh(['items', 'stripe', 'paypal'])),
         ]);
     }
 
     public function paypalReturn(Request $request)
     {
         $order = Order::query()->findOrFail($request->query('order'));
+        $order->loadMissing('paypal');
 
         try {
             $payload = $this->paypalPaymentGateway->capture($order, $request->query('token'));
@@ -254,17 +316,34 @@ class OrderController extends Controller
 
             $order->forceFill([
                 'status' => Order::STATUS_SUCCESS,
-                'provider_payment_id' => $captureId,
                 'paid_at' => now(),
-                'provider_payload' => array_merge($order->provider_payload ?? [], ['capture' => $payload]),
             ])->save();
+
+            $order->paypal()->updateOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'paypal_order_id' => $request->query('token') ?: $order->paypal?->paypal_order_id,
+                    'capture_id' => $captureId,
+                    'payer_id' => data_get($payload, 'payer.payer_id'),
+                    'payment_status' => data_get($payload, 'status'),
+                    'raw_payload' => array_merge($order->paypal?->raw_payload ?? [], ['capture' => $payload]),
+                ]
+            );
         } catch (RuntimeException $exception) {
             $order->forceFill([
                 'status' => Order::STATUS_FAILED,
-                'provider_payload' => array_merge($order->provider_payload ?? [], ['capture_error' => $exception->getMessage()]),
             ])->save();
-        }
 
+            $order->paypal()->updateOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'paypal_order_id' => $request->query('token') ?: $order->paypal?->paypal_order_id,
+                    'raw_payload' => array_merge($order->paypal?->raw_payload ?? [], [
+                        'capture_error' => $exception->getMessage(),
+                    ]),
+                ]
+            );
+        }
         return redirect($this->frontendUrl("/{$request->route('locale')}/payment-result?order={$order->id}&status={$order->status}"));
     }
 

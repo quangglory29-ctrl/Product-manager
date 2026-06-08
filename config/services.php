@@ -42,6 +42,12 @@ return [
 
     'paypal' => [
         'mode' => env('PAYPAL_MODE', 'sandbox'),
+        'base_url' => env(
+            'PAYPAL_BASE_URL',
+            env('PAYPAL_MODE', 'sandbox') === 'live'
+                ? 'https://api-m.paypal.com'
+                : 'https://api-m.sandbox.paypal.com'
+        ),
         'client_id' => env('PAYPAL_CLIENT_ID'),
         'secret' => env('PAYPAL_SECRET'),
         'webhook_id' => env('PAYPAL_WEBHOOK_ID'),

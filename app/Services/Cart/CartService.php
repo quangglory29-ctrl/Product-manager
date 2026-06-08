@@ -5,10 +5,15 @@ namespace App\Services\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Payment\CurrencyConverter;
 use Illuminate\Database\Eloquent\Collection;
 
 class CartService
 {
+    public function __construct(private CurrencyConverter $currencyConverter)
+    {
+    }
+
     public function items(User $user): Collection
     {
         return CartItem::query()
@@ -22,8 +27,12 @@ class CartService
     {
         $items = $this->items($user);
         $count = (int) $items->sum('quantity');
-        $subtotal = round((float) $items->sum(fn (CartItem $item) => ($item->product?->price ?? 0) * $item->quantity), 2);
-        $currency = $items->first()?->product?->currency ?? 'USD';
+        $subtotal = round((float) $items->sum(function (CartItem $item) {
+            $product = $item->product;
+
+            return $product ? $this->currencyConverter->toBase($product->price, $product->currency) * $item->quantity : 0;
+        }), 2);
+        $currency = $this->currencyConverter->baseCurrency();
 
         return compact('items', 'count', 'subtotal', 'currency');
     }

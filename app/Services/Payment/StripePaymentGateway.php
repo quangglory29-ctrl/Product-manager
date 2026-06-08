@@ -43,15 +43,12 @@ class StripePaymentGateway implements PaymentGateway
 
         $data = $response->json();
 
-        $order->forceFill([
-            'provider_session_id' => $data['id'] ?? null,
-            'provider_payment_id' => $data['payment_intent'] ?? null,
-            'provider_payload' => $data,
-        ])->save();
-
         return [
             'checkout_url' => $data['url'],
             'provider_session_id' => $data['id'] ?? null,
+            'payment_intent_id' => $data['payment_intent'] ?? null,
+            'payment_status' => $data['payment_status'] ?? null,
+            'raw_payload' => $data,
         ];
     }
     public function fetchCheckoutSession(string $sessionId): array
@@ -80,14 +77,18 @@ class StripePaymentGateway implements PaymentGateway
             throw new RuntimeException('Stripe secret key is not configured.');
         }
 
-        if (! $order->provider_payment_id) {
+        $order->loadMissing('stripe');
+
+        $paymentIntentId = $order->stripe?->payment_intent_id;
+
+        if (! $paymentIntentId) {
             throw new RuntimeException('Stripe payment intent is missing.');
         }
 
         $response = Http::asForm()
             ->withToken($secret)
             ->post('https://api.stripe.com/v1/refunds', [
-                'payment_intent' => $order->provider_payment_id,
+                'payment_intent' => $paymentIntentId,
                 'metadata[order_id]' => (string) $order->id,
             ]);
 

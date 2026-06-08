@@ -9,7 +9,7 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale, 
     const [formData, setFormData] = useState({
         name: product?.name || '',
         price: product?.price || '',
-        currency: product?.currency || 'VND',
+        currency: product?.currency || 'USD',
         color: product?.color || '#000000',
         description: product?.description || ''
     });
@@ -24,13 +24,13 @@ export default function ProductForm({ isOpen, onClose, product, onSave, locale, 
             setFormData({
                 name: product.name || '',
                 price: product.price || '',
-                currency: product.currency || 'VND',
+                currency: product.currency || 'USD',
                 color: product.color || '#000000',
                 description: product.description || ''
             });
             setImagePreview(product.image_url || null);
         } else {
-            setFormData({ name: '', price: '', currency: 'VND', color: '#000000', description: '' });
+            setFormData({ name: '', price: '', currency: 'USD', color: '#000000', description: '' });
             setImagePreview(null);
         }
         setImageFile(null);

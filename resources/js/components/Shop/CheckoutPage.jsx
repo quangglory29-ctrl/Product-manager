@@ -6,7 +6,7 @@ import { fallbackText, formatMoney } from './utils';
 export default function CheckoutPage({ locale, user, t, onCartChanged }) {
     const [items, setItems] = useState([]);
     const [subtotal, setSubtotal] = useState(0);
-    const [currency, setCurrency] = useState('VND');
+    const [currency, setCurrency] = useState('USD');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState({
@@ -24,7 +24,7 @@ export default function CheckoutPage({ locale, user, t, onCartChanged }) {
                 if (!alive) return;
                 setItems(response.data || []);
                 setSubtotal(response.subtotal || 0);
-                setCurrency(response.currency || 'VND');
+                setCurrency(response.currency || 'USD');
                 onCartChanged?.(response);
             } catch (error) {
                 if (error.status !== 401) {
@@ -112,7 +112,7 @@ export default function CheckoutPage({ locale, user, t, onCartChanged }) {
                                     <div className="font-bold text-gray-800">{item.product?.name}</div>
                                     <div className="text-sm text-gray-500">x{item.quantity}</div>
                                 </div>
-                                <div className="font-bold text-gray-900">{formatMoney(item.line_total, item.product?.currency)}</div>
+                                <div className="font-bold text-gray-900">{formatMoney(item.line_total, item.product?.display_currency ?? currency)}</div>
                             </div>
                         ))}
                     </div>
