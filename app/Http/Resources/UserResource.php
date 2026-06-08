@@ -22,7 +22,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'hometown' => $this->hometown,
             'avatar' => $this->avatar,
-            'avatar_url' => $this->avatar ? asset('storage/' . $this->avatar) : null,
+            'avatar_url' => $this->avatar ? '/storage/' . ltrim($this->avatar, '/') : null,
             'role' => $isSuperAdmin ? 'Super Admin' : $roleName,
             'real_role' => $roleName,
             'roles' => $isSuperAdmin ? collect(['Super Admin']) : $this->getRoleNames()->values(),
