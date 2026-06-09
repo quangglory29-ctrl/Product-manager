@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ProductForm from '../ProductForm';
 import Header from './Header';
 import Table from './Table';
@@ -6,7 +7,8 @@ import Pagination from './Pagination';
 import Swal from 'sweetalert2';
 import { apiRequest, downloadFile } from '../../services/api';
 
-export default function ProductList({ locale, user, t }) {
+export default function ProductList({ locale, user, t, onCartChanged }) {
+    const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
@@ -122,6 +124,10 @@ export default function ProductList({ locale, user, t }) {
         fetchProducts(currentPage);
     };
 
+    const handleViewDetail = (product) => {
+        navigate(`/${locale}/products/${product.id}`);
+    };
+
     if (loading && products.length === 0) {
         return (
             <div className="flex justify-center items-center h-64">
@@ -129,6 +135,26 @@ export default function ProductList({ locale, user, t }) {
             </div>
         );
     }
+
+    const handleAddToCart = async (product) => {
+        try {
+            const response = await apiRequest(`/api/${locale}/cart/${product.id}`, {
+                method: 'POST',
+            });
+
+            onCartChanged?.(response);
+
+            Swal.fire({
+                title: t('common.success'),
+                text: t('cart.addToCart'),
+                icon: 'success',
+                timer: 1200,
+                showConfirmButton: false,
+            });
+        } catch (err) {
+            Swal.fire(t('common.error'), err.message || t('common.error'), 'error');
+        }
+    };
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -146,6 +172,8 @@ export default function ProductList({ locale, user, t }) {
                     onEdit={handleEdit}
                     onDelete={handleDelete}
                     onExportPdf={handleExportPdf}
+                    onViewDetail={handleViewDetail}
+                    onAddToCart={handleAddToCart}
                     user={user}
                     t={t}
                 />

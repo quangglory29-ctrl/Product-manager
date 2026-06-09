@@ -15,9 +15,9 @@ class ForgotPasswordRequest extends FormRequest
     {
         return [
             'email' => ['required', 'email'],
-            'g-recaptcha-response' => app()->environment('testing')
-                ? ['nullable']
-                : ['required', 'captcha'],
+            'g-recaptcha-response' => config('captcha.enabled', true)
+                ? ['required', 'captcha']
+                : ['nullable'],
         ];
     }
 

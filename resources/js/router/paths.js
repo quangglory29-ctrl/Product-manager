@@ -21,6 +21,7 @@ export function getPageFromPathname(pathname) {
     }
 
     if (isSupportedLocale(parts[0])) {
+        if (parts[1] === 'products' && parts[2]) return 'product-detail';
         return parts[1] || 'login';
     }
 

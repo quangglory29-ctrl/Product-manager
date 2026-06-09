@@ -17,9 +17,16 @@ Route::prefix('{locale}')
         Route::view('/forgot-password', 'products');
 
         Route::view('/products', 'products')->name('products.index');
+        Route::view('/products/{product}', 'products')->whereNumber('product');
+        Route::view('/cart', 'products');
+        Route::view('/checkout', 'products');
+        Route::view('/orders', 'products');
+        Route::view('/payment-result', 'products');
+        Route::view('/receipt/{orderNumber}', 'products');        
         Route::view('/profile', 'products');
         Route::view('/users', 'products');
         Route::view('/role-permissions', 'products');
+        
     });
 
 Route::get('/login', function () {

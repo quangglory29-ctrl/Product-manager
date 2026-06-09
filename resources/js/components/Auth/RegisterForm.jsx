@@ -5,6 +5,7 @@ import Captcha from '../Common/Captcha';
 
 export default function RegisterForm({ locale, onGoLogin, t }) {
     const captchaRef = useRef(null);
+    const captchaEnabled = window.CAPTCHA_ENABLED !== false;
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
@@ -39,9 +40,9 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
         setFieldErrors({});
 
         setLoading(true);
-        const captchaToken = captchaRef.current?.getResponse();
+        const captchaToken = captchaEnabled ? captchaRef.current?.getResponse() : '';
 
-        if (!captchaToken) {
+        if (captchaEnabled && !captchaToken) {
             setError(t('auth.completeCaptcha'));
             setLoading(false);
             return;
@@ -202,7 +203,7 @@ export default function RegisterForm({ locale, onGoLogin, t }) {
                     )}
                 </div>
 
-                <Captcha ref={captchaRef} locale={locale} />
+                {captchaEnabled && <Captcha ref={captchaRef} locale={locale} />}
                 {error && <p className="text-sm text-red-600">{error}</p>}
 
                 <button

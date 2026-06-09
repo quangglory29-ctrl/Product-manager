@@ -18,6 +18,7 @@ export default {
     users: 'Users',
     permissions: 'Permissions',
     logout: 'Logout',
+    orders: 'Purchase history',
   },
   profile: {
     title: 'My Profile',
@@ -116,6 +117,38 @@ export default {
     save: 'Save',
     loadFailed: 'Could not load roles and permissions',
   },
+  cart: {
+    title: 'Shopping cart',
+    items: 'items',
+    addToCart: 'Add to cart',
+    removeFromCart: 'Remove from cart',
+    viewCart: 'View cart',
+    remove: 'Remove',
+    emptyCart: 'Empty cart',
+    emptyConfirm: 'Remove all products from cart?',
+    emptyState: 'Your cart is empty.',
+  },
+  checkout: {
+    title: 'Checkout',
+    summary: 'Order summary',
+    orderDetails: 'Order details',
+    paymentMethod: 'Payment method',
+    total: 'Total',
+    payNow: 'Pay now',
+    processing: 'Redirecting...',
+  },
+  orders: {
+    title: 'Purchase history',
+    empty: 'No transactions yet.',
+    receipt: 'Receipt',
+    invoice: 'Invoice',
+    refund: 'Request refund',
+  },
+  payment: {
+    success: 'Payment successful',
+    failed: 'Payment failed',
+  },
+
   productForm: {
     editTitle: 'Edit Product',
     createTitle: 'Create New Product',

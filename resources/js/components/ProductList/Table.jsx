@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Table({ products, onEdit, onDelete, onExportPdf, user, t }) {
+export default function Table({ products, onEdit, onDelete, onExportPdf, onViewDetail, onAddToCart, user, t }) {
     const canEdit = user?.permissions?.includes('update product') === true;
     const canDelete = user?.permissions?.includes('delete product') === true;
     const canView = user?.permissions?.includes('view products') === true;
@@ -53,7 +53,9 @@ export default function Table({ products, onEdit, onDelete, onExportPdf, user, t
                                 </td>
 
                                 <td className="p-4 font-semibold text-gray-800">
-                                    {product.name}
+                                    <button onClick={() => onViewDetail?.(product)} className="hover:text-blue-600">
+                                        {product.name}
+                                    </button>
                                 </td>
 
                                 <td className="p-4">
@@ -65,7 +67,7 @@ export default function Table({ products, onEdit, onDelete, onExportPdf, user, t
                                 <td className="p-4 text-gray-600 font-medium">
                                     {new Intl.NumberFormat('vi-VN', {
                                         style: 'currency',
-                                        currency: product.currency || 'VND',
+                                        currency: product.currency || 'USD',
                                     }).format(product.price)}
                                 </td>
 
@@ -83,6 +85,12 @@ export default function Table({ products, onEdit, onDelete, onExportPdf, user, t
 
                                 <td className="p-4 text-right">
                                     <div className="flex justify-end gap-2">
+                                        <button
+                                            onClick={() => onViewDetail?.(product)}
+                                            className="text-gray-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-colors"
+                                        >
+                                            {text('products.detail', 'Chi tiết')}
+                                        </button>
                                         {canEdit && (
                                             <button
                                                 onClick={() => onEdit(product)}
@@ -109,6 +117,12 @@ export default function Table({ products, onEdit, onDelete, onExportPdf, user, t
                                                 {t('common.delete')}
                                             </button>
                                         )}
+                                        <button
+                                            onClick={() => onAddToCart?.(product)}
+                                            className="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
+                                        >
+                                            {text('cart.addToCart', 'Add to cart')}
+                                        </button>
                                     </div>
                                 </td>
                             </tr>

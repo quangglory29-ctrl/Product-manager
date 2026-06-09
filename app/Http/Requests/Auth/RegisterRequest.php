@@ -29,9 +29,9 @@ class RegisterRequest extends FormRequest
 
             // Tạm thời nullable để test BE trước
             // Sau này làm Google captcha thật thì đổi thành required
-            'g-recaptcha-response' => app()->environment('testing')
-                ? ['nullable']
-                : ['required', 'captcha'],
+            'g-recaptcha-response' => config('captcha.enabled', true)
+                ? ['required', 'captcha']
+                : ['nullable'],
         ];
     }
 

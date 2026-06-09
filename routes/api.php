@@ -6,7 +6,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\User\ProfileController;
+use App\Http\Controllers\Api\Payment\PaymentWebhookController;
+use App\Http\Controllers\Api\Shop\OrderController;
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
@@ -35,4 +37,15 @@ Route::prefix('{locale}')
             Route::post('profile', [ProfileController::class, 'update']);
             Route::post('profile/password', [ProfileController::class, 'updatePassword']);
         });
+
+        Route::get('orders/paypal/return', [OrderController::class, 'paypalReturn']);
+        Route::get('orders/paypal/cancel', [OrderController::class, 'paypalCancel']);
+    });
+
+Route::prefix('{locale}')
+    ->where(['locale' => 'en|vi'])
+    ->middleware(['setLocale'])
+    ->group(function () {
+        Route::post('webhooks/stripe', [PaymentWebhookController::class, 'stripe']);
+        Route::post('webhooks/paypal', [PaymentWebhookController::class, 'paypal']);
     });

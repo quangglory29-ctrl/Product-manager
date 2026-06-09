@@ -7,8 +7,11 @@
     <title>Quản lý Sản phẩm (React)</title>
     <script>
         window.NOCAPTCHA_SITEKEY = "{{ config('captcha.sitekey') }}";
+        window.CAPTCHA_ENABLED = @json((bool) config('captcha.enabled', true));
     </script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @if (config('captcha.enabled', true))
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <!-- Load Vite và file app.jsx của React -->
     @viteReactRefresh
