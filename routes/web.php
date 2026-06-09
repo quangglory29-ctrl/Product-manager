@@ -22,7 +22,7 @@ Route::prefix('{locale}')
         Route::view('/checkout', 'products');
         Route::view('/orders', 'products');
         Route::view('/payment-result', 'products');
-        Route::view('/receipt/{order}', 'products')->whereNumber('order');
+        Route::view('/receipt/{orderNumber}', 'products');        
         Route::view('/profile', 'products');
         Route::view('/users', 'products');
         Route::view('/role-permissions', 'products');

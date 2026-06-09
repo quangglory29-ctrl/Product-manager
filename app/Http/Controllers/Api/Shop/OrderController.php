@@ -196,8 +196,12 @@ class OrderController extends Controller
         ]);
     }
 
-    public function receipt(Request $request, string $locale, Order $order): JsonResponse
+    public function receipt(Request $request, string $locale, string $orderNumber): JsonResponse
     {
+        $order = Order::query()
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
         $this->authorizeOwner($request, $order);
 
         return response()->json([

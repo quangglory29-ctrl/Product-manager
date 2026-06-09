@@ -181,7 +181,7 @@ function LocalizedApp() {
                 <Route path="orders" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><OrderHistoryPage locale={locale} t={t} /></ProtectedRoute>} />
                 <Route path="payment-result" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><PaymentResultPage locale={locale} t={t} /></ProtectedRoute>} />
                 <Route
-                    path="receipt/:orderId"
+                    path="receipt/:orderNumber"
                     element={
                         <ProtectedRoute authResolved={authResolved} user={user} locale={locale}>
                             <ReceiptPage locale={locale} t={t} />

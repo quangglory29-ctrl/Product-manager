@@ -5,7 +5,7 @@ import { apiRequest } from '../../services/api';
 import { formatMoney } from './utils';
 
 export default function ReceiptPage({ locale, t }) {
-    const { orderId } = useParams();
+    const { orderNumber } = useParams();
     const navigate = useNavigate();
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -15,7 +15,7 @@ export default function ReceiptPage({ locale, t }) {
 
         async function loadReceipt() {
             try {
-                const response = await apiRequest(`/api/${locale}/orders/${orderId}/receipt`);
+                const response = await apiRequest(`/api/${locale}/orders/receipt/${orderNumber}`);
 
                 if (alive) {
                     setOrder(response.data);
@@ -35,7 +35,7 @@ export default function ReceiptPage({ locale, t }) {
         return () => {
             alive = false;
         };
-    }, [locale, orderId, navigate, t]);
+    }, [locale, orderNumber, navigate, t]);
 
     if (loading) {
         return <div className="p-8 text-center text-gray-500">{t('common.loading')}</div>;

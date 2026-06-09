@@ -62,7 +62,7 @@ export default function OrderHistoryPage({ locale, t }) {
     }, [locale]);
 
     const openReceipt = (order) => {
-        navigate(`/${locale}/receipt/${order.id}`);
+        navigate(`/${locale}/receipt/${order.order_number}`);
     };
 
     const openInvoice = async (order) => {
