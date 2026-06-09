@@ -7,7 +7,7 @@ import Pagination from './Pagination';
 import Swal from 'sweetalert2';
 import { apiRequest, downloadFile } from '../../services/api';
 
-export default function ProductList({ locale, user, t }) {
+export default function ProductList({ locale, user, t, onCartChanged }) {
     const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({});
@@ -136,6 +136,26 @@ export default function ProductList({ locale, user, t }) {
         );
     }
 
+    const handleAddToCart = async (product) => {
+        try {
+            const response = await apiRequest(`/api/${locale}/cart/${product.id}`, {
+                method: 'POST',
+            });
+
+            onCartChanged?.(response);
+
+            Swal.fire({
+                title: t('common.success'),
+                text: t('cart.addToCart'),
+                icon: 'success',
+                timer: 1200,
+                showConfirmButton: false,
+            });
+        } catch (err) {
+            Swal.fire(t('common.error'), err.message || t('common.error'), 'error');
+        }
+    };
+
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl">
             <Header
@@ -153,6 +173,7 @@ export default function ProductList({ locale, user, t }) {
                     onDelete={handleDelete}
                     onExportPdf={handleExportPdf}
                     onViewDetail={handleViewDetail}
+                    onAddToCart={handleAddToCart}
                     user={user}
                     t={t}
                 />

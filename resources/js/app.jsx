@@ -23,6 +23,7 @@ import PaymentResultPage from './components/Shop/PaymentResultPage';
 import { createTranslator } from './i18n';
 import { DEFAULT_LOCALE, getLocalizedPath, getPageFromPathname, isSupportedLocale } from './router/paths';
 import { GuestOnlyRoute, ProtectedRoute, SuperAdminRoute } from './router/RouteGuards';
+import ReceiptPage from './components/Shop/ReceiptPage';
 
 function LocalizedApp() {
     const { locale: routeLocale } = useParams();
@@ -166,12 +167,27 @@ function LocalizedApp() {
                 <Route path="register" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><RegisterForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
                 <Route path="forgot-password" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><ForgotPasswordForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
 
-                <Route path="products" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductList locale={locale} user={user} t={t} /></ProtectedRoute>} />
+                <Route
+                    path="products"
+                    element={
+                        <ProtectedRoute authResolved={authResolved} user={user} locale={locale}>
+                            <ProductList locale={locale} user={user} t={t} onCartChanged={refreshCart} />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route path="products/:id" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductDetail locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
                 <Route path="cart" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><CartPage locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
                 <Route path="checkout" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><CheckoutPage locale={locale} user={user} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
                 <Route path="orders" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><OrderHistoryPage locale={locale} t={t} /></ProtectedRoute>} />
                 <Route path="payment-result" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><PaymentResultPage locale={locale} t={t} /></ProtectedRoute>} />
+                <Route
+                    path="receipt/:orderId"
+                    element={
+                        <ProtectedRoute authResolved={authResolved} user={user} locale={locale}>
+                            <ReceiptPage locale={locale} t={t} />
+                        </ProtectedRoute>
+                    }
+                />
 
                 <Route path="profile" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><Profile locale={locale} onProfileUpdated={(updatedUser) => setUser(updatedUser)} t={t} /></ProtectedRoute>} />
                 <Route path="users" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><UserManagement locale={locale} t={t} /></SuperAdminRoute>} />

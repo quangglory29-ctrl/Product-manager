@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
-import { apiRequest, downloadFile, openInNewTab } from '../../services/api';
+import { apiRequest, downloadFile } from '../../services/api';
 import { fallbackText, formatMoney } from './utils';
+import { useNavigate } from 'react-router-dom';
 
 function statusLabel(status) {
     switch (status) {
@@ -41,6 +42,7 @@ function primaryTitle(order) {
 export default function OrderHistoryPage({ locale, t }) {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
     const load = async () => {
         try {
@@ -59,12 +61,8 @@ export default function OrderHistoryPage({ locale, t }) {
         load();
     }, [locale]);
 
-    const openReceipt = async (order) => {
-        try {
-            await openInNewTab(`/api/${locale}/orders/${order.id}/receipt`, `receipt-${order.order_number}`);
-        } catch (error) {
-            Swal.fire(t('common.error'), error.message || t('common.error'), 'error');
-        }
+    const openReceipt = (order) => {
+        navigate(`/${locale}/receipt/${order.id}`);
     };
 
     const openInvoice = async (order) => {

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Table({ products, onEdit, onDelete, onExportPdf, onViewDetail, user, t }) {
+export default function Table({ products, onEdit, onDelete, onExportPdf, onViewDetail, onAddToCart, user, t }) {
     const canEdit = user?.permissions?.includes('update product') === true;
     const canDelete = user?.permissions?.includes('delete product') === true;
     const canView = user?.permissions?.includes('view products') === true;
@@ -117,6 +117,12 @@ export default function Table({ products, onEdit, onDelete, onExportPdf, onViewD
                                                 {t('common.delete')}
                                             </button>
                                         )}
+                                        <button
+                                            onClick={() => onAddToCart?.(product)}
+                                            className="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
+                                        >
+                                            {text('cart.addToCart', 'Add to cart')}
+                                        </button>
                                     </div>
                                 </td>
                             </tr>

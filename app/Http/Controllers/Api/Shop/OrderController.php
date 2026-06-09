@@ -196,12 +196,12 @@ class OrderController extends Controller
         ]);
     }
 
-    public function receipt(Request $request, string $locale, Order $order)
+    public function receipt(Request $request, string $locale, Order $order): JsonResponse
     {
         $this->authorizeOwner($request, $order);
 
-        return view('pdf.receipt', [
-            'order' => $order->load('items'),
+        return response()->json([
+            'data' => new OrderResource($order->load(['items', 'stripe', 'paypal'])),
         ]);
     }
 
