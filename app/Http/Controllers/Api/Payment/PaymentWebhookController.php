@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class PaymentWebhookController extends Controller
 {
+    private const PAYPAL_ACCESS_TOKEN_ENDPOINT = '/v1/oauth2/token';
+    private const PAYPAL_VERIFY_WEBHOOK_SIGNATURE_ENDPOINT = '/v1/notifications/verify-webhook-signature';
+
     public function stripe(Request $request): JsonResponse
     {
         $payload = $request->getContent();
@@ -176,14 +178,14 @@ class PaymentWebhookController extends Controller
 
         $tokenResponse = Http::asForm()
             ->withBasicAuth($clientId, $secret)
-            ->post($baseUrl . '/v1/oauth2/token', ['grant_type' => 'client_credentials']);
+            ->post($baseUrl . self::PAYPAL_ACCESS_TOKEN_ENDPOINT, ['grant_type' => 'client_credentials']);
 
         if ($tokenResponse->failed()) {
             return false;
         }
 
         $verifyResponse = Http::withToken($tokenResponse->json('access_token'))
-            ->post($baseUrl . '/v1/notifications/verify-webhook-signature', [
+            ->post($baseUrl . self::PAYPAL_VERIFY_WEBHOOK_SIGNATURE_ENDPOINT, [
                 'auth_algo' => $request->header('PAYPAL-AUTH-ALGO'),
                 'cert_url' => $request->header('PAYPAL-CERT-URL'),
                 'transmission_id' => $request->header('PAYPAL-TRANSMISSION-ID'),
@@ -196,5 +198,3 @@ class PaymentWebhookController extends Controller
         return $verifyResponse->ok() && $verifyResponse->json('verification_status') === 'SUCCESS';
     }
 }
-
-

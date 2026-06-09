@@ -8,6 +8,11 @@ use RuntimeException;
 
 class PaypalPaymentGateway implements PaymentGateway
 {
+    private const ACCESS_TOKEN_ENDPOINT = '/v1/oauth2/token';
+    private const CHECKOUT_ORDER_ENDPOINT = '/v2/checkout/orders';
+    private const CAPTURE_ORDER_ENDPOINT = '/v2/checkout/orders/{paypal_order_id}/capture';
+    private const REFUND_CAPTURE_ENDPOINT = '/v2/payments/captures/{capture_id}/refund';
+
     private function baseUrl(): string
     {
         return rtrim((string) config('services.paypal.base_url'), '/');
@@ -24,7 +29,7 @@ class PaypalPaymentGateway implements PaymentGateway
 
         $response = Http::asForm()
             ->withBasicAuth($clientId, $secret)
-            ->post($this->baseUrl() . '/v1/oauth2/token', [
+            ->post($this->baseUrl() . self::ACCESS_TOKEN_ENDPOINT, [
                 'grant_type' => 'client_credentials',
             ]);
 
@@ -72,7 +77,7 @@ class PaypalPaymentGateway implements PaymentGateway
 
         $response = Http::withToken($this->accessToken())
             ->withHeaders(['Prefer' => 'return=representation'])
-            ->post($this->baseUrl() . '/v2/checkout/orders', $payload);
+            ->post($this->baseUrl() . self::CHECKOUT_ORDER_ENDPOINT, $payload);
 
         if ($response->failed()) {
             throw new RuntimeException($response->json('message') ?: 'PayPal order could not be created.');
@@ -104,7 +109,10 @@ class PaypalPaymentGateway implements PaymentGateway
 
         $response = Http::withToken($this->accessToken())
             ->withHeaders(['Prefer' => 'return=representation'])
-            ->post($this->baseUrl() . "/v2/checkout/orders/{$paypalOrderId}/capture", (object) []);
+            ->post(
+                $this->baseUrl() . str_replace('{paypal_order_id}', $paypalOrderId, self::CAPTURE_ORDER_ENDPOINT),
+                (object) []
+            );
 
         if ($response->failed()) {
             throw new RuntimeException($response->json('message') ?: 'PayPal capture failed.');
@@ -124,14 +132,17 @@ class PaypalPaymentGateway implements PaymentGateway
         }
 
         $response = Http::withToken($this->accessToken())
-            ->post($this->baseUrl() . "/v2/payments/captures/{$captureId}/refund", [
-                'amount' => [
-                    'currency_code' => strtoupper($order->currency),
-                    'value' => number_format($order->total, 2, '.', ''),
-                ],
-                'invoice_id' => 'RF-' . $order->order_number,
-                'note_to_payer' => 'Refund for ' . $order->order_number,
-            ]);
+            ->post(
+                $this->baseUrl() . str_replace('{capture_id}', $captureId, self::REFUND_CAPTURE_ENDPOINT),
+                [
+                    'amount' => [
+                        'currency_code' => strtoupper($order->currency),
+                        'value' => number_format($order->total, 2, '.', ''),
+                    ],
+                    'invoice_id' => 'RF-' . $order->order_number,
+                    'note_to_payer' => 'Refund for ' . $order->order_number,
+                ]
+            );
 
         if ($response->failed()) {
             throw new RuntimeException($response->json('message') ?: 'PayPal refund failed.');
@@ -140,4 +151,3 @@ class PaypalPaymentGateway implements PaymentGateway
         return $response->json();
     }
 }
-

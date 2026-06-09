@@ -8,6 +8,11 @@ use RuntimeException;
 
 class StripePaymentGateway implements PaymentGateway
 {
+    private const STRIPE_BASE_URL = 'https://api.stripe.com';
+    private const CHECKOUT_SESSION_ENDPOINT = '/v1/checkout/sessions';
+    private const CHECKOUT_SESSION_DETAIL_ENDPOINT = '/v1/checkout/sessions/{session_id}';
+    private const REFUND_ENDPOINT = '/v1/refunds';
+
     public function createCheckout(Order $order, string $successUrl, string $cancelUrl): array
     {
         $secret = config('services.stripe.secret');
@@ -35,7 +40,7 @@ class StripePaymentGateway implements PaymentGateway
 
         $response = Http::asForm()
             ->withToken($secret)
-            ->post('https://api.stripe.com/v1/checkout/sessions', $payload);
+            ->post(self::STRIPE_BASE_URL . self::CHECKOUT_SESSION_ENDPOINT, $payload);
 
         if ($response->failed()) {
             throw new RuntimeException($response->json('error.message') ?: 'Stripe checkout session could not be created.');
@@ -51,6 +56,7 @@ class StripePaymentGateway implements PaymentGateway
             'raw_payload' => $data,
         ];
     }
+
     public function fetchCheckoutSession(string $sessionId): array
     {
         $secret = config('services.stripe.secret');
@@ -60,7 +66,7 @@ class StripePaymentGateway implements PaymentGateway
         }
 
         $response = Http::withToken($secret)
-            ->get("https://api.stripe.com/v1/checkout/sessions/{$sessionId}");
+            ->get(self::STRIPE_BASE_URL . str_replace('{session_id}', $sessionId, self::CHECKOUT_SESSION_DETAIL_ENDPOINT));
 
         if ($response->failed()) {
             throw new RuntimeException($response->json('error.message') ?: 'Stripe checkout session could not be fetched.');
@@ -87,7 +93,7 @@ class StripePaymentGateway implements PaymentGateway
 
         $response = Http::asForm()
             ->withToken($secret)
-            ->post('https://api.stripe.com/v1/refunds', [
+            ->post(self::STRIPE_BASE_URL . self::REFUND_ENDPOINT, [
                 'payment_intent' => $paymentIntentId,
                 'metadata[order_id]' => (string) $order->id,
             ]);
@@ -99,5 +105,3 @@ class StripePaymentGateway implements PaymentGateway
         return $response->json();
     }
 }
-
-
