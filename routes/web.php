@@ -16,12 +16,6 @@ Route::prefix('{locale}')
         Route::view('/register', 'products');
         Route::view('/forgot-password', 'products');
 
-<<<<<<< Updated upstream
-        Route::view('/products', 'products')->name('products.index');
-        Route::view('/profile', 'products');
-        Route::view('/users', 'products');
-        Route::view('/role-permissions', 'products');
-=======
         Route::view('/home', 'products')->name('home.localized');
         Route::view('/product-management', 'products');
         Route::view('/product-management/{product}', 'products')->whereNumber('product');
@@ -37,7 +31,6 @@ Route::prefix('{locale}')
         Route::view('/role-permissions', 'products');
         Route::view('/user/{token}', 'products');
         Route::view('/friend-requests', 'products');
->>>>>>> Stashed changes
     });
 
 Route::get('/login', function () {

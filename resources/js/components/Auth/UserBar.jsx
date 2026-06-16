@@ -10,14 +10,11 @@ export default function UserBar({
     onGoProducts,
     onGoProfile,
     onGoUserManagement,
-<<<<<<< Updated upstream
-=======
     onGoCart,
     onGoOrders,
     cartCount = 0,
     onGoHome,
     friendsButton,
->>>>>>> Stashed changes
     t,
 }) {
     const isAdmin = user?.is_admin === true;
@@ -73,8 +70,6 @@ export default function UserBar({
             </div>
 
             <div className="flex items-center gap-3">
-<<<<<<< Updated upstream
-=======
                  {friendsButton}
                 <button
                     onClick={onGoCart}
@@ -91,7 +86,6 @@ export default function UserBar({
                     Home
                 </button>
 
->>>>>>> Stashed changes
                 <select
                     value={locale}
                     onChange={(event) => onLocaleChange?.(event.target.value)}

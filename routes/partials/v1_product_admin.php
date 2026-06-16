@@ -6,8 +6,6 @@ use App\Http\Controllers\Api\Admin\UserRoleController;
 use App\Models\User;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
-<<<<<<< Updated upstream
-=======
 use App\Http\Controllers\Api\Shop\ProductExportController;
 use App\Http\Controllers\Api\Shop\ProductPdfController;
 use App\Http\Controllers\Api\Shop\CartController;
@@ -16,7 +14,6 @@ use App\Http\Controllers\Api\Social\PostController;
 use App\Http\Controllers\Api\Social\PublicUserController;
 use App\Http\Controllers\Api\Social\FriendController;
 use App\Http\Controllers\Api\Social\ChatController;
->>>>>>> Stashed changes
 
 Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'index'])
@@ -46,8 +43,6 @@ Route::middleware('role:Super Admin')->prefix('admin')->group(function () {
     Route::get('roles-permissions', [RolePermissionController::class, 'index']);
     Route::put('roles/{role:name}/permissions', [RolePermissionController::class, 'update']);
 });
-<<<<<<< Updated upstream
-=======
 
 Route::prefix('cart')->group(function () {
     Route::get('/', [CartController::class, 'index']);
@@ -100,4 +95,3 @@ Route::prefix('conversations')->group(function () {
     Route::get('{conversation}/messages', [ChatController::class, 'messages']);
     Route::post('{friendToken}/messages', [ChatController::class, 'send']);
 });
->>>>>>> Stashed changes

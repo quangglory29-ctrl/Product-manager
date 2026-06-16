@@ -12,15 +12,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\Permission;
-<<<<<<< Updated upstream
-=======
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Post;
 use Illuminate\Support\Str;
 use Override;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Message;
->>>>>>> Stashed changes
 
 #[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'is_admin', 'birthday', 'phone', 'avatar', 'hometown', 'role_id'])]
 #[Hidden(['password', 'remember_token'])]
@@ -34,8 +31,6 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-<<<<<<< Updated upstream
-=======
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
@@ -66,7 +61,6 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
->>>>>>> Stashed changes
     public function isAdmin(): bool
     {
         if ($this->is_admin) {

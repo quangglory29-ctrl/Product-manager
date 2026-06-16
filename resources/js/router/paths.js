@@ -21,10 +21,7 @@ export function getPageFromPathname(pathname) {
     }
 
     if (isSupportedLocale(parts[0])) {
-<<<<<<< Updated upstream
-=======
         if (parts[1] === 'product-management' && parts[2]) return 'product-detail';
->>>>>>> Stashed changes
         return parts[1] || 'login';
     }
 

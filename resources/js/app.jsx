@@ -18,14 +18,11 @@ import LanguageSwitcher from './components/Common/LanguageSwitcher';
 import { createTranslator } from './i18n';
 import { DEFAULT_LOCALE, getLocalizedPath, getPageFromPathname, isSupportedLocale } from './router/paths';
 import { GuestOnlyRoute, ProtectedRoute, SuperAdminRoute } from './router/RouteGuards';
-<<<<<<< Updated upstream
-=======
 import ReceiptPage from './components/Shop/ReceiptPage';
 import HomePage from './components/Social/HomePage';
 import {PublicUserPage} from './components/Social/PublicUser/PublicUserPage';
 import FriendRequestsPage from './components/Social/FriendRequestsPage';
 import FriendsButton from './components/Chat/FriendsButton';
->>>>>>> Stashed changes
 
 function LocalizedApp() {
     const { locale: routeLocale } = useParams();
@@ -82,12 +79,8 @@ function LocalizedApp() {
             return;
         }
 
-<<<<<<< Updated upstream
-        navigate(getLocalizedPath(nextLocale, currentPage));
-=======
         const targetPage = currentPage === 'product-detail' ? 'product-management' : currentPage;
         navigate(getLocalizedPath(nextLocale, targetPage));
->>>>>>> Stashed changes
     };
 
     const handleLogout = async () => {
@@ -132,13 +125,10 @@ function LocalizedApp() {
                     onGoProducts={() => navigate(getLocalizedPath(locale, 'product-management'))}
                     onGoProfile={() => navigate(getLocalizedPath(locale, 'profile'))}
                     onGoUserManagement={() => navigate(getLocalizedPath(locale, 'users'))}
-<<<<<<< Updated upstream
-=======
                     onGoCart={() => navigate(getLocalizedPath(locale, 'cart'))}
                     onGoOrders={() => navigate(getLocalizedPath(locale, 'orders'))}
                     onGoHome={() => navigate(`/${locale}/home`)}
                     friendsButton={<FriendsButton locale={locale} t={t} currentUser={user} />}                    
->>>>>>> Stashed changes
                     t={t}
                 />
             )}
@@ -149,13 +139,6 @@ function LocalizedApp() {
                 <Route path="login" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><LoginForm locale={locale} onLoginSuccess={handleLoginSuccess} onGoRegister={() => navigate(getLocalizedPath(locale, 'register'))} onGoForgotPassword={() => navigate(getLocalizedPath(locale, 'forgot-password'))} t={t} /></GuestOnlyRoute>} />
                 <Route path="register" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><RegisterForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
                 <Route path="forgot-password" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><ForgotPasswordForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
-<<<<<<< Updated upstream
-                <Route path="products" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductList locale={locale} user={user} t={t} /></ProtectedRoute>} />
-                <Route path="profile" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><Profile locale={locale} onProfileUpdated={(updatedUser) => setUser(updatedUser)} t={t} /></ProtectedRoute>} />
-                <Route path="users" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><UserManagement locale={locale} t={t} /></SuperAdminRoute>} />
-                <Route path="role-permissions" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><RolePermissionManager locale={locale} onBack={() => navigate(getLocalizedPath(locale, 'products'))} onPermissionsUpdated={fetchMe} t={t} /></SuperAdminRoute>} />
-                <Route path="*" element={<Navigate to={getLocalizedPath(locale, 'products')} replace />} />
-=======
 
                 <Route
                     path="home"
@@ -228,7 +211,6 @@ function LocalizedApp() {
                         />
                     }
                 />
->>>>>>> Stashed changes
             </Routes>
         </div>
     );
