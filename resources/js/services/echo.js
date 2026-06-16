@@ -3,10 +3,14 @@ import Pusher from 'pusher-js';
 
 window.Pusher = Pusher;
 
+if (import.meta.env.DEV) {
+    Pusher.logToConsole = true;
+}
+
 export function createEcho() {
     const token = localStorage.getItem('auth_token');
 
-    return new Echo({
+    const echo = new Echo({
         broadcaster: 'pusher',
         key: import.meta.env.VITE_PUSHER_APP_KEY || 'local',
         wsHost: import.meta.env.VITE_PUSHER_HOST || window.location.hostname,
@@ -22,4 +26,16 @@ export function createEcho() {
             },
         },
     });
+
+    if (import.meta.env.DEV) {
+        echo.connector.pusher.connection.bind('connected', () => {
+            console.info('[Echo] connected');
+        });
+
+        echo.connector.pusher.connection.bind('error', (error) => {
+            console.error('[Echo] connection error', error);
+        });
+    }
+
+    return echo;
 }

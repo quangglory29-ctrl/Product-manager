@@ -1,30 +1,57 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
 import { createEcho } from '../../services/echo';
 
-export default function ChatPopup({ locale, t, friend, conversation, currentUser, onClose }) {
+export default function ChatPopup({ locale, t, friend, conversation, currentUser, incomingMessage, onClose }) {
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const loadMessages = async () => {
-        setLoading(true);
+    const mergeMessages = (currentMessages, nextMessages) => {
+        const map = new Map(currentMessages.map((message) => [message.id, message]));
+
+        nextMessages.forEach((message) => {
+            map.set(message.id, message);
+        });
+
+        return Array.from(map.values()).sort((left, right) => left.id - right.id);
+    };
+
+    const loadMessages = async ({ silent = false } = {}) => {
+        if (!silent) {
+            setLoading(true);
+        }
 
         try {
             const response = await apiRequest(`/api/${locale}/conversations/${conversation.id}/messages`);
-            setMessages(response.data || []);
+            setMessages((current) => mergeMessages(current, response.data || []));
         } catch (error) {
-            Swal.fire(t('common.error'), error.message || t('common.error'), 'error');
+            if (!silent) {
+                Swal.fire(t('common.error'), error.message || t('common.error'), 'error');
+            }
         } finally {
-            setLoading(false);
+            if (!silent) {
+                setLoading(false);
+            }
         }
     };
 
     useEffect(() => {
         loadMessages();
     }, [conversation.id]);
+
+    useEffect(() => {
+        if (!conversation?.id) return;
+
+        const timer = setInterval(() => {
+            loadMessages({ silent: true });
+        }, 2000);
+
+        return () => clearInterval(timer);
+    }, [conversation?.id]);
 
     useEffect(() => {
         if (!conversation?.id) return;
@@ -48,13 +75,31 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
         };
     }, [conversation?.id]);
 
+    useEffect(() => {
+        if (!incomingMessage || incomingMessage.conversation_id !== conversation?.id) return;
+
+        setMessages((current) => {
+            if (current.some((message) => message.id === incomingMessage.id)) {
+                return current;
+            }
+
+            return [...current, incomingMessage];
+        });
+    }, [incomingMessage, conversation?.id]);
+
     const handleSent = (message) => {
-        setMessages((current) => [...current, message]);
+        setMessages((current) => {
+            if (current.some((currentMessage) => currentMessage.id === message.id)) {
+                return current;
+            }
+
+            return [...current, message];
+        });
     };
 
-    return (
-        <div className="fixed bottom-4 right-4 z-50 flex h-[520px] w-96 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+    return createPortal(
+        <div className="fixed bottom-4 right-4 z-[9999] flex h-[420px] max-h-[70vh] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3">
                 <div className="flex items-center gap-3">
                     {friend.avatar_url ? (
                         <img src={friend.avatar_url} alt={friend.name} className="h-9 w-9 rounded-full object-cover" />
@@ -84,6 +129,7 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
                 friend={friend}
                 onSent={handleSent}
             />
-        </div>
+        </div>,
+        document.body
     );
 }

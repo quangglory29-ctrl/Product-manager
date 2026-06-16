@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
+import { createEcho } from '../../services/echo';
 import FriendsPopover from './FriendsPopover';
 import ChatPopup from './ChatPopup';
 
@@ -9,7 +10,13 @@ export default function FriendsButton({ locale, t, currentUser }) {
     const [open, setOpen] = useState(false);
     const [activeFriend, setActiveFriend] = useState(null);
     const [conversation, setConversation] = useState(null);
+    const [incomingMessage, setIncomingMessage] = useState(null);
     const [unreadFriendTokens, setUnreadFriendTokens] = useState([]);
+    const activeConversationIdRef = useRef(null);
+
+    useEffect(() => {
+        activeConversationIdRef.current = conversation?.id || null;
+    }, [conversation?.id]);
 
     const loadFriends = async () => {
         try {
@@ -37,6 +44,38 @@ export default function FriendsButton({ locale, t, currentUser }) {
 
         return () => clearInterval(timer);
     }, [locale]);
+
+    useEffect(() => {
+        if (!currentUser?.id) return;
+
+        const echo = createEcho();
+        const channel = echo.private(`user.${currentUser.id}`);
+
+        channel.listen('.message.sent', (event) => {
+            if (event.message) {
+                setIncomingMessage(event.message);
+            }
+
+            if (!event.sender_public_token) return;
+
+            if (event.message?.conversation_id === activeConversationIdRef.current) {
+                return;
+            }
+
+            setUnreadFriendTokens((tokens) => {
+                if (tokens.includes(event.sender_public_token)) {
+                    return tokens;
+                }
+
+                return [...tokens, event.sender_public_token];
+            });
+        });
+
+        return () => {
+            echo.leave(`user.${currentUser.id}`);
+            echo.disconnect();
+        };
+    }, [currentUser?.id]);
 
     const openChat = async (friend) => {
         try {
@@ -79,6 +118,7 @@ export default function FriendsButton({ locale, t, currentUser }) {
                     friend={activeFriend}
                     conversation={conversation}
                     currentUser={currentUser}
+                    incomingMessage={incomingMessage}
                     onClose={() => {
                         setActiveFriend(null);
                         setConversation(null);

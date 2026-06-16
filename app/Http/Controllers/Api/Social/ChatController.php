@@ -55,7 +55,6 @@ class ChatController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
         
-        broadcast(new MessageSent($messages))->toOthers();
             
         return response()->json([
             'data' => MessageResource::collection($messages->getCollection()->reverse()->values()),
@@ -89,11 +88,13 @@ class ChatController extends Controller
             'sender_id' => $request->user()->id,
             'body' => $request->input('body'),
             'image_path' => $imagePath,
-        ]);
+        ])->load('sender');
+
+        broadcast(new MessageSent($message))->toOthers();
 
         return response()->json([
             'message' => 'Message sent.',
-            'data' => new MessageResource($message->load('sender')),
+            'data' => new MessageResource($message),
             'conversation' => new ConversationResource($conversation->load(['userOne', 'userTwo'])),
         ], 201);
     }
