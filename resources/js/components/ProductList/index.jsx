@@ -98,6 +98,13 @@ export default function ProductList({ locale, user, t }) {
         fetchProducts(currentPage);
     };
 
+<<<<<<< Updated upstream
+=======
+    const handleViewDetail = (product) => {
+        navigate(`/${locale}/product-management/${product.id}`);
+    };
+
+>>>>>>> Stashed changes
     if (loading && products.length === 0) {
         return (
             <div className="flex justify-center items-center h-64">

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest, extractErrorMessages } from '../../services/api';
+import { QRCodeCanvas } from 'qrcode.react';
 
 export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
     const [loading, setLoading] = useState(true);
@@ -21,7 +22,8 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
     const [avatarFile, setAvatarFile] = useState(null);
     const [avatarPreview, setAvatarPreview] = useState(null);
     const [errors, setErrors] = useState({});
-
+    const [publicToken, setPublicToken] = useState('');
+    const publicProfileUrl = publicToken ? `${window.location.origin}/${locale}/user/${publicToken}` : '';
     const fetchProfile = async () => {
         try {
             const response = await apiRequest(`/api/${locale}/profile`);
@@ -34,7 +36,8 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
                 phone: userData.phone || '',
                 hometown: userData.hometown || '',
             });
-            setAvatarPreview(userData.avatar_url || null);
+            setAvatarPreview(userData.avatar_url || null); 
+            setPublicToken(userData.public_token || '');
             onProfileUpdated?.(userData);
         } catch {
             Swal.fire(t('common.error'), t('profile.loadFailed'), 'error');
@@ -261,6 +264,18 @@ export default function Profile({ locale = 'vi', onProfileUpdated, t }) {
                         </form>
                     )}
                 </div>
+            </div>
+            <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-4">
+                <h3 className="mb-3 text-lg font-black text-gray-900">QR kết bạn</h3>
+
+                {publicToken ? (
+                    <>
+                        <QRCodeCanvas value={publicProfileUrl} size={160} />
+                        <div className="mt-3 break-all text-sm text-gray-500">{publicProfileUrl}</div>
+                    </>
+                ) : (
+                    <div className="text-sm text-gray-500">Public token is missing.</div>
+                )}
             </div>
         </div>
     );

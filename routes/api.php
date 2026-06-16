@@ -6,7 +6,14 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+<<<<<<< Updated upstream
 use App\Http\Controllers\Api\ProfileController;
+=======
+use App\Http\Controllers\Api\User\ProfileController;
+use App\Http\Controllers\Api\Payment\PaymentWebhookController;
+use App\Http\Controllers\Api\Shop\OrderController;
+use App\Http\Controllers\Api\Social\ChatController;
+>>>>>>> Stashed changes
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
@@ -36,3 +43,4 @@ Route::prefix('{locale}')
             Route::post('profile/password', [ProfileController::class, 'updatePassword']);
         });
     });
+

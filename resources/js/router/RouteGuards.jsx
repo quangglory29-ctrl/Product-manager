@@ -12,7 +12,7 @@ export function GuestOnlyRoute({ authResolved, user, locale, children }) {
     }
 
     if (user) {
-        return <Navigate to={getLocalizedPath(locale, 'products')} replace />;
+        return <Navigate to={getLocalizedPath(locale, 'home')} replace />;
     }
 
     return children;
@@ -56,7 +56,7 @@ export function SuperAdminRoute({ authResolved, user, locale, children }) {
     }
 
     if (user?.is_super_admin !== true) {
-        return <Navigate to={getLocalizedPath(locale, 'products')} replace />;
+        return <Navigate to={getLocalizedPath(locale, 'home')} replace />;
     }
 
     return children;

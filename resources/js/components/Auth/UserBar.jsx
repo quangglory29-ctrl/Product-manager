@@ -10,6 +10,14 @@ export default function UserBar({
     onGoProducts,
     onGoProfile,
     onGoUserManagement,
+<<<<<<< Updated upstream
+=======
+    onGoCart,
+    onGoOrders,
+    cartCount = 0,
+    onGoHome,
+    friendsButton,
+>>>>>>> Stashed changes
     t,
 }) {
     const isAdmin = user?.is_admin === true;
@@ -65,6 +73,25 @@ export default function UserBar({
             </div>
 
             <div className="flex items-center gap-3">
+<<<<<<< Updated upstream
+=======
+                 {friendsButton}
+                <button
+                    onClick={onGoCart}
+                    className="relative rounded-xl border border-gray-200 bg-white px-4 py-2 hover:border-blue-400"
+                    title="Cart"
+                >
+                    <CartIcon />
+                    <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-bold text-white">
+                        {cartCount}
+                    </span>
+                </button>
+
+                <button onClick={onGoHome} className={getNavButtonClass('home')}>
+                    Home
+                </button>
+
+>>>>>>> Stashed changes
                 <select
                     value={locale}
                     onChange={(event) => onLocaleChange?.(event.target.value)}
