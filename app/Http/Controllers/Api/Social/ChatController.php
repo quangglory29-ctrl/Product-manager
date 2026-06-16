@@ -48,6 +48,12 @@ class ChatController extends Controller
             ->latest('id')
             ->paginate(30);
 
+        Message::query()
+            ->where('conversation_id', $conversation->id)
+            ->where('sender_id', '!=', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+            
         return response()->json([
             'data' => MessageResource::collection($messages->getCollection()->reverse()->values()),
             'pagination' => [
@@ -115,5 +121,30 @@ class ChatController extends Controller
             ->where('user_id', $userId)
             ->where('friend_id', $friendId)
             ->exists();
+    }
+
+    public function unread(Request $request, string $locale): JsonResponse
+    {
+        $user = $request->user();
+
+        $conversationIds = Conversation::query()
+            ->where('user_one_id', $user->id)
+            ->orWhere('user_two_id', $user->id)
+            ->pluck('id');
+
+        $tokens = Message::query()
+            ->whereIn('conversation_id', $conversationIds)
+            ->where('sender_id', '!=', $user->id)
+            ->whereNull('read_at')
+            ->with('sender:id,public_token')
+            ->get()
+            ->pluck('sender.public_token')
+            ->filter()
+            ->unique()
+            ->values();
+
+        return response()->json([
+            'data' => $tokens,
+        ]);
     }
 }

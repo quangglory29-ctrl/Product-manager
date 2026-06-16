@@ -9,6 +9,7 @@ export default function FriendsButton({ locale, t, currentUser }) {
     const [open, setOpen] = useState(false);
     const [activeFriend, setActiveFriend] = useState(null);
     const [conversation, setConversation] = useState(null);
+    const [unreadFriendTokens, setUnreadFriendTokens] = useState([]);
 
     const loadFriends = async () => {
         try {
@@ -19,8 +20,22 @@ export default function FriendsButton({ locale, t, currentUser }) {
         }
     };
 
+    const loadUnread = async () => {
+        try {
+            const response = await apiRequest(`/api/${locale}/chat/unread`);
+            setUnreadFriendTokens(response.data || []);
+        } catch (error) {
+            // ignore
+        }
+    };
+
     useEffect(() => {
         loadFriends();
+        loadUnread();
+
+        const timer = setInterval(loadUnread, 5000);
+
+        return () => clearInterval(timer);
     }, [locale]);
 
     const openChat = async (friend) => {
@@ -31,6 +46,7 @@ export default function FriendsButton({ locale, t, currentUser }) {
             const response = await apiRequest(`/api/${locale}/conversations/${friend.public_token}`);
 
             setConversation(response.data);
+            setUnreadFriendTokens((tokens) => tokens.filter((token) => token !== friend.public_token));
         } catch (error) {
             Swal.fire(t('common.error'), error.message || t('common.error'), 'error');
         }
@@ -51,6 +67,7 @@ export default function FriendsButton({ locale, t, currentUser }) {
                     <FriendsPopover
                         friends={friends}
                         onSelectFriend={openChat}
+                        unreadFriendTokens={unreadFriendTokens}
                     />
                 )}
             </div>

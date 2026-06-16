@@ -88,6 +88,7 @@ Route::prefix('friend-requests')->group(function () {
 
 Route::prefix('chat')->group(function () {
     Route::get('friends', [ChatController::class, 'friends']);
+    Route::get('unread', [ChatController::class, 'unread']);
 });
 
 Route::prefix('conversations')->group(function () {

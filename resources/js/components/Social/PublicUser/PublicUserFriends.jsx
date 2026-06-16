@@ -42,14 +42,14 @@ export function PublicUserFriends({ locale, token, t }) {
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-950">Danh s?ch b?n b?</h2>
-                    <p className="mt-1 text-sm text-slate-500">{friends.length} ng??i b?n</p>
+                    <h2 className="text-2xl font-black text-slate-950">{'Danh s\u00e1ch b\u1ea1n b\u00e8'}</h2>
+                    <p className="mt-1 text-sm text-slate-500">{friends.length} {'ng\u01b0\u1eddi b\u1ea1n'}</p>
                 </div>
             </div>
 
             {friends.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">
-                    Ch?a c? d? li?u b?n b?.
+                    {'Ch\u01b0a c\u00f3 d\u1eef li\u1ec7u b\u1ea1n b\u00e8.'}
                 </div>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -9,6 +9,7 @@ export default function UserBar({
     onGoAdminPermissions,
     onGoProducts,
     onGoProfile,
+    onGoFriendRequests,
     onGoUserManagement,
     onGoCart,
     onGoOrders,
@@ -51,6 +52,9 @@ export default function UserBar({
                     </button>
                     <button onClick={onGoProfile} className={getNavButtonClass('profile')}>
                         {t('nav.profile')}
+                    </button>
+                    <button onClick={onGoFriendRequests} className={getNavButtonClass('friend-requests')}>
+                        {'L\u1eddi m\u1eddi k\u1ebft b\u1ea1n'}
                     </button>
                     {isSuperAdmin && (
                         <div className="flex items-center gap-6 border-l border-gray-100 pl-6">
@@ -104,5 +108,14 @@ export default function UserBar({
                 </button>
             </div>
         </div>
+    );
+}
+
+
+function CartIcon() {
+    return (
+        <svg className="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h13M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z" />
+        </svg>
     );
 }

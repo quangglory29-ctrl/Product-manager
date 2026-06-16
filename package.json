@@ -19,6 +19,8 @@
     "dependencies": {
         "@ckeditor/ckeditor5-build-classic": "^41.4.2",
         "@ckeditor/ckeditor5-react": "^11.1.2",
+        "laravel-echo": "^2.3.7",
+        "pusher-js": "^8.5.0",
         "qrcode.react": "^4.2.0",
         "react-router-dom": "^7.15.1",
         "sweetalert2": "^11.26.24"

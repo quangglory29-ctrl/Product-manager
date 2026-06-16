@@ -112,24 +112,24 @@ export function PublicUserPage({ locale, t }) {
         }
 
         if (status === 'friends') {
-            return <button onClick={unfriend} className={getFriendButtonClass('danger')}>H?y k?t b?n</button>;
+            return <button onClick={unfriend} className={getFriendButtonClass('danger')}>{'H\u1ee7y k\u1ebft b\u1ea1n'}</button>;
         }
 
         if (status === 'pending_sent') {
-            return <button onClick={cancelFriendRequest} className={getFriendButtonClass('warning')}>H?y l?i m?i</button>;
+            return <button onClick={cancelFriendRequest} className={getFriendButtonClass('warning')}>{'H\u1ee7y l\u1eddi m\u1eddi'}</button>;
         }
 
         if (status === 'pending_received') {
-            return <button onClick={acceptFriendRequest} className={getFriendButtonClass('success')}>Ch?p nh?n</button>;
+            return <button onClick={acceptFriendRequest} className={getFriendButtonClass('success')}>{'Ch\u1ea5p nh\u1eadn'}</button>;
         }
 
-        return <button onClick={sendFriendRequest} className={getFriendButtonClass('primary')}>K?t b?n</button>;
+        return <button onClick={sendFriendRequest} className={getFriendButtonClass('primary')}>{'K\u1ebft b\u1ea1n'}</button>;
     };
 
     const tabs = [
-        { key: 'posts', label: 'B?i ??ng' },
+        { key: 'posts', label: 'B\u00e0i \u0111\u0103ng' },
         { key: 'profile', label: 'Profile' },
-        { key: 'friends', label: 'Danh s?ch b?n b?' },
+        { key: 'friends', label: 'Danh s\u00e1ch b\u1ea1n b\u00e8' },
     ];
 
     if (loading) {
