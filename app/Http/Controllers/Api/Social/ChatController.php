@@ -13,6 +13,7 @@ use App\Models\Message;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Events\MessageSent;
 
 class ChatController extends Controller
 {
@@ -53,6 +54,8 @@ class ChatController extends Controller
             ->where('sender_id', '!=', $request->user()->id)
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
+        
+        broadcast(new MessageSent($messages))->toOthers();
             
         return response()->json([
             'data' => MessageResource::collection($messages->getCollection()->reverse()->values()),

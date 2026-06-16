@@ -3,6 +3,7 @@ import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
+import { createEcho } from '../../services/echo';
 
 export default function ChatPopup({ locale, t, friend, conversation, currentUser, onClose }) {
     const [messages, setMessages] = useState([]);
@@ -24,6 +25,28 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
     useEffect(() => {
         loadMessages();
     }, [conversation.id]);
+
+    useEffect(() => {
+        if (!conversation?.id) return;
+
+        const echo = createEcho();
+        const channel = echo.private(`conversation.${conversation.id}`);
+
+        channel.listen('.message.sent', (event) => {
+            setMessages((current) => {
+                if (current.some((message) => message.id === event.message.id)) {
+                    return current;
+                }
+
+                return [...current, event.message];
+            });
+        });
+
+        return () => {
+            echo.leave(`conversation.${conversation.id}`);
+            echo.disconnect();
+        };
+    }, [conversation?.id]);
 
     const handleSent = (message) => {
         setMessages((current) => [...current, message]);
