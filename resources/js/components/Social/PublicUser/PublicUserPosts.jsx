@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../../services/api';
 import { PostCard } from '../PostCard';
@@ -51,7 +51,7 @@ export function PublicUserPosts({ locale, token, t }) {
             ) : (
                 <div className="space-y-5">
                     {posts.map((post) => (
-                        <PostCard key={post.id} post={post} />
+                        <PostCard key={post.id} post={post} locale={locale} />
                     ))}
                 </div>
             )}
@@ -78,3 +78,4 @@ export function PublicUserPosts({ locale, token, t }) {
         </div>
     );
 }
+

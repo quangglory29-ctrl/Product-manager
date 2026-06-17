@@ -18,7 +18,7 @@ class PostResource extends JsonResource
             'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,
-                'avatar_url' => $this->user->avatar_url ?? null,
+                'avatar_url' => $this->user->avatar ? asset('storage/' . ltrim($this->user->avatar, '/')) : null,
                 'public_token' => $this->user->public_token ?? null,
             ]),
         ];

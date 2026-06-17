@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import PostComposer from './PostComposer';
@@ -57,7 +57,7 @@ export default function HomePage({locale, t}){
             ) : (
                 <div className="space-y-5">
                     {posts.map((post) => (
-                        <PostCard key={post.id} post={post}></PostCard>
+                        <PostCard key={post.id} post={post} locale={locale}></PostCard>
                     ))}
                 </div>
             )}
@@ -84,3 +84,4 @@ export default function HomePage({locale, t}){
         </div>
     )
 }
+

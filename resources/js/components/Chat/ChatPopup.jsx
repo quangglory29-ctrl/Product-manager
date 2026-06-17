@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import MessageList from './MessageList';
@@ -101,26 +102,30 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
         <div className="fixed bottom-4 right-4 z-[9999] flex h-[420px] max-h-[70vh] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3">
                 <div className="flex items-center gap-3">
-                    {friend.avatar_url ? (
-                        <img src={friend.avatar_url} alt={friend.name} className="h-9 w-9 rounded-full object-cover" />
-                    ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 font-black text-blue-700">
-                            {(friend.name || 'U').charAt(0).toUpperCase()}
-                        </div>
-                    )}
+                    <Link to={`/${locale}/user/${friend.public_token}`} className="rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        {friend.avatar_url ? (
+                            <img src={friend.avatar_url} alt={friend.name} className="h-9 w-9 rounded-full object-cover" />
+                        ) : (
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 font-black text-blue-700">
+                                {(friend.name || 'U').charAt(0).toUpperCase()}
+                            </div>
+                        )}
+                    </Link>
 
-                    <div className="font-black text-gray-900">{friend.name}</div>
+                    <Link to={`/${locale}/user/${friend.public_token}`} className="font-black text-gray-900 hover:text-blue-600">
+                        {friend.name}
+                    </Link>
                 </div>
 
                 <button onClick={onClose} className="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100">
-                    ✕
+                    âœ•
                 </button>
             </div>
 
             {loading ? (
                 <div className="flex flex-1 items-center justify-center text-gray-500">{t('common.loading')}</div>
             ) : (
-                <MessageList messages={messages} currentUser={currentUser} friend={friend} />
+                <MessageList messages={messages} currentUser={currentUser} friend={friend} locale={locale} />
             )}
 
             <MessageComposer
@@ -133,3 +138,4 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
         document.body
     );
 }
+

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function MessageList({ messages, currentUser, friend }) {
+export default function MessageList({ messages, currentUser, friend, locale }) {
     const bottomRef = useRef(null);
 
     useEffect(() => {
@@ -15,13 +16,15 @@ export default function MessageList({ messages, currentUser, friend }) {
                 return (
                     <div key={message.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                         {!isMine && (
-                            friend.avatar_url ? (
-                                <img src={friend.avatar_url} alt={friend.name} className="mr-2 h-8 w-8 rounded-full object-cover" />
-                            ) : (
-                                <div className="mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-blue-700">
-                                    {(friend.name || 'U').charAt(0).toUpperCase()}
-                                </div>
-                            )
+                            <Link to={`/${locale}/user/${friend.public_token}`} className="mr-2 h-8 w-8 shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                {friend.avatar_url ? (
+                                    <img src={friend.avatar_url} alt={friend.name} className="h-8 w-8 rounded-full object-cover" />
+                                ) : (
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-blue-700">
+                                        {(friend.name || 'U').charAt(0).toUpperCase()}
+                                    </div>
+                                )}
+                            </Link>
                         )}
 
                         <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${isMine ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'}`}>
