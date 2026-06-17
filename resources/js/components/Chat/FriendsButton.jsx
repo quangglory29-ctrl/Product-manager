@@ -91,15 +91,23 @@ export default function FriendsButton({ locale, t, currentUser }) {
         }
     };
 
+    const unreadCount = unreadFriendTokens.length;
+
     return (
         <>
             <div className="relative">
                 <button
                     type="button"
                     onClick={() => setOpen((value) => !value)}
-                    className="rounded-xl border border-gray-200 bg-white px-4 py-2 font-bold text-gray-700 hover:border-blue-400"
+                    className="relative rounded-xl border border-gray-200 bg-white px-4 py-2 font-bold text-gray-700 hover:border-blue-400"
                 >
-                    Bạn bè
+                    {'B\u1ea1n b\u00e8'}
+
+                    {unreadCount > 0 && (
+                        <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-black leading-none text-white">
+                            {unreadCount}
+                        </span>
+                    )}
                 </button>
 
                 {open && (

@@ -117,8 +117,8 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
                     </Link>
                 </div>
 
-                <button onClick={onClose} className="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100">
-                    âœ•
+                <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100">
+                    {'\u00d7'}
                 </button>
             </div>
 
