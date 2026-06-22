@@ -3,10 +3,10 @@ import React from 'react';
 export default function FriendsPopover({ friends, onSelectFriend, unreadFriendTokens = [] }) {
     return (
         <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-gray-100 bg-white p-3 shadow-xl shadow-gray-200/70">
-            <h3 className="mb-3 px-2 text-sm font-black text-gray-900">{'B\u1ea1n b\u00e8'}</h3>
+            <h3 className="mb-3 px-2 text-sm font-black text-gray-900">{'Ban be'}</h3>
 
             {friends.length === 0 ? (
-                <div className="px-2 py-4 text-sm text-gray-500">{'Ch\u01b0a c\u00f3 b\u1ea1n b\u00e8.'}</div>
+                <div className="px-2 py-4 text-sm text-gray-500">{'Chua co ban be.'}</div>
             ) : (
                 <div className="max-h-80 overflow-y-auto">
                     {friends.map((friend) => {

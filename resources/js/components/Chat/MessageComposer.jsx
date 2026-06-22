@@ -48,7 +48,7 @@ export default function MessageComposer({ locale, t, friend, onSent }) {
                 <div className="mb-2 flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 text-sm">
                     <span className="truncate">{image.name}</span>
                     <button type="button" onClick={() => setImage(null)} className="font-bold text-red-600">
-                        {'X\u00f3a'}
+                        {'Xoa'}
                     </button>
                 </div>
             )}
@@ -84,7 +84,7 @@ export default function MessageComposer({ locale, t, friend, onSent }) {
                     disabled={saving}
                     className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white disabled:opacity-60"
                 >
-                    {'G\u1eedi'}
+                    {'Gui'}
                 </button>
             </div>
         </form>

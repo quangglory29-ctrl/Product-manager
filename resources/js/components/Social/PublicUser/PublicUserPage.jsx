@@ -112,24 +112,24 @@ export function PublicUserPage({ locale, t }) {
         }
 
         if (status === 'friends') {
-            return <button onClick={unfriend} className={getFriendButtonClass('danger')}>{'H\u1ee7y k\u1ebft b\u1ea1n'}</button>;
+            return <button onClick={unfriend} className={getFriendButtonClass('danger')}>{'Huy ket ban'}</button>;
         }
 
         if (status === 'pending_sent') {
-            return <button onClick={cancelFriendRequest} className={getFriendButtonClass('warning')}>{'H\u1ee7y l\u1eddi m\u1eddi'}</button>;
+            return <button onClick={cancelFriendRequest} className={getFriendButtonClass('warning')}>{'Huy loi moi'}</button>;
         }
 
         if (status === 'pending_received') {
-            return <button onClick={acceptFriendRequest} className={getFriendButtonClass('success')}>{'Ch\u1ea5p nh\u1eadn'}</button>;
+            return <button onClick={acceptFriendRequest} className={getFriendButtonClass('success')}>{'Chap nhan'}</button>;
         }
 
-        return <button onClick={sendFriendRequest} className={getFriendButtonClass('primary')}>{'K\u1ebft b\u1ea1n'}</button>;
+        return <button onClick={sendFriendRequest} className={getFriendButtonClass('primary')}>{'Ket ban'}</button>;
     };
 
     const tabs = [
-        { key: 'posts', label: 'B\u00e0i \u0111\u0103ng' },
+        { key: 'posts', label: 'Bai dang' },
         { key: 'profile', label: 'Profile' },
-        { key: 'friends', label: 'Danh s\u00e1ch b\u1ea1n b\u00e8' },
+        { key: 'friends', label: 'Danh sach ban be' },
     ];
 
     if (loading) {
@@ -162,7 +162,6 @@ export function PublicUserPage({ locale, t }) {
 
                             <div className="min-w-0">
                                 <h1 className="truncate text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{user.name}</h1>
-                                <p className="mt-1 truncate text-sm font-medium text-slate-500">/{locale}/user/{user.public_token}</p>
                             </div>
                         </div>
 

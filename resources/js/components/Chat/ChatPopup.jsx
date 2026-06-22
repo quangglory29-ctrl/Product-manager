@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -118,7 +118,7 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
                 </div>
 
                 <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100">
-                    {'\u00d7'}
+                    {'x'}
                 </button>
             </div>
 
