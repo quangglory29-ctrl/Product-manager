@@ -1,39 +1,95 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import PostComposer from './PostComposer';
 import {PostCard} from './PostCard';
 
+const POSTS_PER_PAGE = 10;
+const MAX_POSTS_IN_DOM = 30;
+
 export default function HomePage({locale, t}){
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [pagination, setPagination] = useState(null);
+    const observerRef = useRef(null);
+    const loadMoreRef = useRef(null);
 
-    const loadPosts = async (page = 1) => {
-        setLoading(true);
+    const loadPosts = useCallback(async (page = 1, replace = false) => {
+        if (page === 1) {
+            setLoading(true);
+        } else {
+            setLoadingMore(true);
+        }
 
-        try{
+        try {
             const response = await apiRequest(`/api/${locale}/posts?page=${page}`);
 
-            setPosts(response.data || [])
-            setPagination(response.pagination || {})
+            const incomingPosts = response.data || [];
+
+            setPosts((currentPosts) => {
+                const nextPosts = replace
+                    ? incomingPosts
+                    : [...currentPosts, ...incomingPosts];
+
+                const uniquePosts = Array.from(
+                    new Map(nextPosts.map((post) => [post.id, post])).values()
+                );
+
+                return uniquePosts.slice(-MAX_POSTS_IN_DOM);
+            });
+
+            setPagination(response.pagination || {});
+            setCurrentPage(page);
         } catch (error) {
-            if (error.status !== 401){
+            if (error.status !== 401) {
                 Swal.fire(t('common.error'), error.message || t('common.error'), 'error');
             }
         } finally {
-            setLoading(false)
+            setLoading(false);
+            setLoadingMore(false);
         }
-    }
+    }, [locale, t]);
 
     useEffect(() => {
-        loadPosts(currentPage);
-    }, [locale, currentPage]);
+        setPosts([]);
+        setPagination(null);
+        setCurrentPage(1);
+        loadPosts(1, true);
+    }, [loadPosts]);
+
+    const hasMorePosts = pagination
+        ? currentPage < pagination.last_page
+        : false;
+
+    useEffect(() => {
+        if (!loadMoreRef.current || loading || loadingMore || !hasMorePosts) {
+            return;
+        }
+
+        observerRef.current?.disconnect();
+
+        observerRef.current = new IntersectionObserver((entries) => {
+            if (entries[0]?.isIntersecting) {
+                loadPosts(currentPage + 1);
+            }
+        }, {
+            root: null,
+            rootMargin: '300px',
+            threshold: 0,
+        });
+
+        observerRef.current.observe(loadMoreRef.current);
+
+        return () => {
+            observerRef.current?.disconnect();
+        };
+    }, [currentPage, hasMorePosts, loadPosts, loading, loadingMore]);
 
     const handleCreated = (post) => {
-        setPosts((currentPosts) => [post, ...currentPosts]);
-    }
+        setPosts((currentPosts) => [post, ...currentPosts].slice(0, MAX_POSTS_IN_DOM));
+    };
 
     return (
         <div className="mx-auto max-w-3xl px-4 py-8">
@@ -62,25 +118,15 @@ export default function HomePage({locale, t}){
                 </div>
             )}
 
-            {pagination?.last_page > 1 && (
-                <div className="mt-8 flex justify-center gap-3">
-                    <button 
-                        disabled={currentPage <= 1}
-                        onClick={() => setCurrentPage((page) => page - 1)}
-                        className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-700 shadow-sm hover:border-blue-300 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Previous
-                    </button>
-
-                    <button
-                        disabled={currentPage >= pagination?.last_page}
-                        onClick={() => setCurrentPage((page) => page + 1)}
-                        className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-700 shadow-sm hover:border-blue-300 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Next
-                    </button>
-                </div>
-            )}
+            <div ref={loadMoreRef} className="mt-8 flex justify-center py-6 text-sm font-semibold text-gray-400">
+                {loadingMore
+                    ? t('common.loading')
+                    : hasMorePosts
+                        ? 'Scroll to load more posts'
+                        : posts.length > 0
+                            ? 'No more posts'
+                            : null}
+            </div>
         </div>
     )
 }

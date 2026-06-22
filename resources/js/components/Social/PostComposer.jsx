@@ -57,8 +57,8 @@ export default function PostComposer({locale, t, onCreated}){
     };
 
     return (
-        <form onSubmit={handleSubmit} className="overflow-hidden rounded-3xl border border-gray-100 bg-white p-5 shadow-xl shadow-gray-200/60">
-            <div className="mb-4 overflow-hidden rounded-2xl border border-gray-100">
+        <form onSubmit={handleSubmit} className="rounded-3xl border border-gray-100 bg-white p-5 shadow-xl shadow-gray-200/60">
+            <div className="mb-4 rounded-2xl border border-gray-100">
                 <CKEditor
                     editor={ClassicEditor}
                     data={content}
