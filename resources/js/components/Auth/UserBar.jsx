@@ -19,20 +19,22 @@ export default function UserBar({
     onGoAdminPermissions,
     onGoProducts,
     onGoProfile,
+    onGoFriendRequests,
     onGoUserManagement,
     onGoCart,
     onGoOrders,
     cartCount = 0,
+    onGoHome,
+    friendsButton,
     t,
 }) {
     const isSuperAdmin = user?.is_super_admin === true;
     const navOrdersLabel = t('nav.orders') === 'nav.orders' ? 'Order history' : t('nav.orders');
 
     const getNavButtonClass = (targetPage) =>
-        `relative text-sm font-semibold transition-colors ${
-            currentPage === targetPage
-                ? 'text-blue-600 after:absolute after:left-0 after:-bottom-2 after:h-0.5 after:w-full after:rounded-full after:bg-blue-600'
-                : 'text-gray-600 hover:text-blue-600'
+        `relative text-sm font-semibold transition-colors ${currentPage === targetPage
+            ? 'text-blue-600 after:absolute after:left-0 after:-bottom-2 after:h-0.5 after:w-full after:rounded-full after:bg-blue-600'
+            : 'text-gray-600 hover:text-blue-600'
         }`;
 
     return (
@@ -61,8 +63,8 @@ export default function UserBar({
                     <button onClick={onGoProfile} className={getNavButtonClass('profile')}>
                         {t('nav.profile')}
                     </button>
-                    <button onClick={onGoOrders} className={getNavButtonClass('orders')}>
-                        {navOrdersLabel}
+                    <button onClick={onGoFriendRequests} className={getNavButtonClass('friend-requests')}>
+                        {'L\u1eddi m\u1eddi k\u1ebft b\u1ea1n'}
                     </button>
                     {isSuperAdmin && (
                         <div className="flex items-center gap-6 border-l border-gray-100 pl-6">
@@ -78,6 +80,7 @@ export default function UserBar({
             </div>
 
             <div className="flex items-center gap-3">
+                {friendsButton}
                 <button
                     onClick={onGoCart}
                     className="relative rounded-xl border border-gray-200 bg-white px-4 py-2 hover:border-blue-400"
@@ -87,6 +90,10 @@ export default function UserBar({
                     <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-bold text-white">
                         {cartCount}
                     </span>
+                </button>
+
+                <button onClick={onGoHome} className={getNavButtonClass('home')}>
+                    Home
                 </button>
 
                 <select
@@ -109,3 +116,6 @@ export default function UserBar({
         </div>
     );
 }
+
+
+

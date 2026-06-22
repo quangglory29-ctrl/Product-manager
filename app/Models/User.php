@@ -12,6 +12,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\Permission;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Post;
+use Illuminate\Support\Str;
+use Override;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Message;
 
 #[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'is_admin', 'birthday', 'phone', 'avatar', 'hometown', 'role_id'])]
 #[Hidden(['password', 'remember_token'])]
@@ -23,6 +29,36 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function sentFriendRequests(): HasMany
+    {
+        return $this->hasMany(FriendRequest::class, 'sender_id');
+    }
+
+    public function receivedFriendRequests(): HasMany
+    {
+        return $this->hasMany(FriendRequest::class, 'receiver_id');
+    }
+
+    public function friendships(): HasMany
+    {
+        return $this->hasMany(Friendship::class);
+    }
+
+    public function friends(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'friendships', 'user_id', 'friend_id');
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'sender_id');
     }
 
     public function isAdmin(): bool

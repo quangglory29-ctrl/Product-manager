@@ -125,7 +125,7 @@ export default function ProductList({ locale, user, t, onCartChanged }) {
     };
 
     const handleViewDetail = (product) => {
-        navigate(`/${locale}/products/${product.id}`);
+        navigate(`/${locale}/product-management/${product.id}`);
     };
 
     if (loading && products.length === 0) {

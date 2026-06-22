@@ -6,9 +6,10 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\Api\User\ProfileController;
 use App\Http\Controllers\Api\Payment\PaymentWebhookController;
 use App\Http\Controllers\Api\Shop\OrderController;
+use App\Http\Controllers\Api\Social\ChatController;
+use App\Http\Controllers\Api\User\ProfileController;
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Hello, World!']);
@@ -49,3 +50,4 @@ Route::prefix('{locale}')
         Route::post('webhooks/stripe', [PaymentWebhookController::class, 'stripe']);
         Route::post('webhooks/paypal', [PaymentWebhookController::class, 'paypal']);
     });
+

@@ -24,6 +24,10 @@ import { createTranslator } from './i18n';
 import { DEFAULT_LOCALE, getLocalizedPath, getPageFromPathname, isSupportedLocale } from './router/paths';
 import { GuestOnlyRoute, ProtectedRoute, SuperAdminRoute } from './router/RouteGuards';
 import ReceiptPage from './components/Shop/ReceiptPage';
+import HomePage from './components/Social/HomePage';
+import { PublicUserPage } from './components/Social/PublicUser/PublicUserPage';
+import FriendRequestsPage from './components/Social/FriendRequestsPage';
+import FriendsButton from './components/Chat/FriendsButton';
 
 function LocalizedApp() {
     const { locale: routeLocale } = useParams();
@@ -51,6 +55,8 @@ function LocalizedApp() {
             return null;
         }
     }, [locale]);
+
+
 
     const fetchMe = useCallback(async () => {
         try {
@@ -102,7 +108,7 @@ function LocalizedApp() {
             return;
         }
 
-        const targetPage = currentPage === 'product-detail' ? 'products' : currentPage;
+        const targetPage = currentPage === 'product-detail' ? 'product-management' : currentPage;
         navigate(getLocalizedPath(nextLocale, targetPage));
     };
 
@@ -133,7 +139,7 @@ function LocalizedApp() {
         await fetchMe();
 
         const redirectPath = location.state?.from?.pathname;
-        navigate(redirectPath || getLocalizedPath(locale, 'products'), { replace: true });
+        navigate(redirectPath || getLocalizedPath(locale, 'home'), { replace: true });
     };
 
     if (invalidLocale) {
@@ -151,11 +157,14 @@ function LocalizedApp() {
                     onLocaleChange={switchLocale}
                     onLogout={handleLogout}
                     onGoAdminPermissions={() => navigate(getLocalizedPath(locale, 'role-permissions'))}
-                    onGoProducts={() => navigate(getLocalizedPath(locale, 'products'))}
+                    onGoProducts={() => navigate(getLocalizedPath(locale, 'product-management'))}
                     onGoProfile={() => navigate(getLocalizedPath(locale, 'profile'))}
+                    onGoFriendRequests={() => navigate(getLocalizedPath(locale, 'friend-requests'))}
                     onGoUserManagement={() => navigate(getLocalizedPath(locale, 'users'))}
                     onGoCart={() => navigate(getLocalizedPath(locale, 'cart'))}
                     onGoOrders={() => navigate(getLocalizedPath(locale, 'orders'))}
+                    onGoHome={() => navigate(`/${locale}/home`)}
+                    friendsButton={<FriendsButton locale={locale} t={t} currentUser={user} />}
                     t={t}
                 />
             )}
@@ -168,14 +177,27 @@ function LocalizedApp() {
                 <Route path="forgot-password" element={<GuestOnlyRoute authResolved={authResolved} user={user} locale={locale}><ForgotPasswordForm locale={locale} onGoLogin={() => navigate(getLocalizedPath(locale, 'login'))} t={t} /></GuestOnlyRoute>} />
 
                 <Route
-                    path="products"
+                    path="home"
+                    element={
+                        <ProtectedRoute
+                            authResolved={authResolved}
+                            user={user}
+                            locale={locale}
+                        >
+                            <HomePage locale={locale} t={t} />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="product-management"
                     element={
                         <ProtectedRoute authResolved={authResolved} user={user} locale={locale}>
                             <ProductList locale={locale} user={user} t={t} onCartChanged={refreshCart} />
                         </ProtectedRoute>
                     }
                 />
-                <Route path="products/:id" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductDetail locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
+                <Route path="product-management/:id" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><ProductDetail locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
                 <Route path="cart" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><CartPage locale={locale} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
                 <Route path="checkout" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><CheckoutPage locale={locale} user={user} t={t} onCartChanged={refreshCart} /></ProtectedRoute>} />
                 <Route path="orders" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><OrderHistoryPage locale={locale} t={t} /></ProtectedRoute>} />
@@ -191,8 +213,32 @@ function LocalizedApp() {
 
                 <Route path="profile" element={<ProtectedRoute authResolved={authResolved} user={user} locale={locale}><Profile locale={locale} onProfileUpdated={(updatedUser) => setUser(updatedUser)} t={t} /></ProtectedRoute>} />
                 <Route path="users" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><UserManagement locale={locale} t={t} /></SuperAdminRoute>} />
-                <Route path="role-permissions" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><RolePermissionManager locale={locale} onBack={() => navigate(getLocalizedPath(locale, 'products'))} onPermissionsUpdated={fetchMe} t={t} /></SuperAdminRoute>} />
-                <Route path="*" element={<Navigate to={getLocalizedPath(locale, 'products')} replace />} />
+                <Route path="role-permissions" element={<SuperAdminRoute authResolved={authResolved} user={user} locale={locale}><RolePermissionManager locale={locale} onBack={() => navigate(getLocalizedPath(locale, 'product-management'))} onPermissionsUpdated={fetchMe} t={t} /></SuperAdminRoute>} />
+                <Route
+                    path="user/:token"
+                    element={
+                        <ProtectedRoute authResolved={authResolved} user={user} locale={locale}>
+                            <PublicUserPage locale={locale} t={t} />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="friend-requests"
+                    element={
+                        <ProtectedRoute authResolved={authResolved} user={user} locale={locale}>
+                            <FriendRequestsPage locale={locale} t={t} />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="*"
+                    element={
+                        <Navigate
+                            to={getLocalizedPath(locale, 'home')}
+                            replace
+                        />
+                    }
+                />
             </Routes>
         </div>
     );
@@ -225,8 +271,8 @@ function AppRouter() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'products')} replace />} />
-                <Route path="/products" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'products')} replace />} />
+                <Route path="/" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'home')} replace />} />
+                <Route path="/products" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'product-management')} replace />} />
                 <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
                 <Route path="/:locale/*" element={<LocalizedApp />} />
                 <Route path="*" element={<Navigate to={getLocalizedPath(DEFAULT_LOCALE, 'login')} replace />} />

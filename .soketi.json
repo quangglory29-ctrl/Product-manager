@@ -1,0 +1,12 @@
+﻿{
+  "appManager.array.apps": [
+    {
+      "id": "local",
+      "key": "local",
+      "secret": "local",
+      "maxConnections": -1,
+      "enableClientMessages": false,
+      "enabled": true
+    }
+  ]
+}

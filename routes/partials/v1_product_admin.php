@@ -10,6 +10,10 @@ use App\Http\Controllers\Api\Shop\ProductExportController;
 use App\Http\Controllers\Api\Shop\ProductPdfController;
 use App\Http\Controllers\Api\Shop\CartController;
 use App\Http\Controllers\Api\Shop\OrderController;
+use App\Http\Controllers\Api\Social\PostController;
+use App\Http\Controllers\Api\Social\PublicUserController;
+use App\Http\Controllers\Api\Social\FriendController;
+use App\Http\Controllers\Api\Social\ChatController;
 
 Route::prefix('products')->group(function () {
     Route::get('export/excel', [ProductExportController::class, 'excel'])
@@ -67,4 +71,37 @@ Route::prefix('orders')->group(function () {
     Route::get('{order}/invoice', [OrderController::class, 'invoice']);
 });
 
+Route::prefix('posts')->group(function () {
+    Route::get('/', [PostController::class, 'index']);
+    Route::post('/', [PostController::class, 'store']);
+});
 
+Route::prefix('users/token/{token}')->group(function () {
+    Route::get('/', [PublicUserController::class, 'show']);
+    Route::get('posts', [PublicUserController::class, 'posts']);
+    Route::get('friends', [PublicUserController::class, 'friends']);
+});
+
+Route::prefix('friends')->group(function () {
+    Route::get('/', [FriendController::class, 'friends']);
+    Route::post('{token}', [FriendController::class, 'send']);
+    Route::delete('{token}', [FriendController::class, 'unfriend']);
+});
+
+Route::prefix('friend-requests')->group(function () {
+    Route::get('incoming', [FriendController::class, 'incoming']);
+    Route::post('{friendRequest}/cancel', [FriendController::class, 'cancel']);
+    Route::post('{friendRequest}/accept', [FriendController::class, 'accept']);
+    Route::post('{friendRequest}/reject', [FriendController::class, 'reject']);
+});
+
+Route::prefix('chat')->group(function () {
+    Route::get('friends', [ChatController::class, 'friends']);
+    Route::get('unread', [ChatController::class, 'unread']);
+});
+
+Route::prefix('conversations')->group(function () {
+    Route::get('{friendToken}', [ChatController::class, 'conversation']);
+    Route::get('{conversation}/messages', [ChatController::class, 'messages']);
+    Route::post('{friendToken}/messages', [ChatController::class, 'send']);
+});

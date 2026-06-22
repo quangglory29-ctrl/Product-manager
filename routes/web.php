@@ -3,10 +3,10 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect('/vi/products');
+    return redirect('/vi/home');
 });
 
-Route::redirect('/products', '/vi/products');
+Route::redirect('/products', '/vi/product-management');
 
 Route::prefix('{locale}')
     ->where(['locale' => 'en|vi'])
@@ -16,8 +16,11 @@ Route::prefix('{locale}')
         Route::view('/register', 'products');
         Route::view('/forgot-password', 'products');
 
-        Route::view('/products', 'products')->name('products.index');
-        Route::view('/products/{product}', 'products')->whereNumber('product');
+        Route::view('/home', 'products')->name('home.localized');
+        Route::view('/product-management', 'products');
+        Route::view('/product-management/{product}', 'products')->whereNumber('product');
+        Route::get('/products', fn (string $locale) => redirect("/$locale/product-management"))->name('products.index');
+        Route::get('/products/{product}', fn (string $locale, Product $product) => redirect("/$locale/product-management/{$product->id}"))->whereNumber('product');
         Route::view('/cart', 'products');
         Route::view('/checkout', 'products');
         Route::view('/orders', 'products');
@@ -26,7 +29,8 @@ Route::prefix('{locale}')
         Route::view('/profile', 'products');
         Route::view('/users', 'products');
         Route::view('/role-permissions', 'products');
-        
+        Route::view('/user/{token}', 'products');
+        Route::view('/friend-requests', 'products');
     });
 
 Route::get('/login', function () {

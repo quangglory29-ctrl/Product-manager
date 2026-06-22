@@ -125,7 +125,7 @@ export default function PaymentResultPage({ locale, t }) {
                     <button onClick={() => navigate(`/${locale}/orders`)} className="rounded-2xl bg-blue-600 px-6 py-3 font-black text-white hover:bg-blue-700">
                         {fallbackText(t, 'orders.title', 'Purchase history')}
                     </button>
-                    <button onClick={() => navigate(`/${locale}/products`)} className="rounded-2xl border border-gray-200 bg-white px-6 py-3 font-black text-gray-700 hover:bg-gray-50">
+                    <button onClick={() => navigate(`/${locale}/product-management`)} className="rounded-2xl border border-gray-200 bg-white px-6 py-3 font-black text-gray-700 hover:bg-gray-50">
                         {t('nav.products')}
                     </button>
                 </div>

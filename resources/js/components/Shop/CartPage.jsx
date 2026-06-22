@@ -93,6 +93,7 @@ export default function CartPage({ locale, t, onCartChanged }) {
                 </div>
                 <div className="flex gap-3">
                     <button onClick={() => navigate(`/${locale}/products`)} className="rounded-xl border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50">{t('nav.products')}</button>
+                    <button onClick={() => navigate(`/${locale}/product-management`)} className="rounded-xl border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50">{t('nav.products')}</button>
                     <button onClick={emptyCart} className="rounded-xl bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700">{fallbackText(t, 'cart.emptyCart', 'Empty cart')}</button>
                 </div>
             </div>

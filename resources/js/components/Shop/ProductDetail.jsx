@@ -78,7 +78,7 @@ export default function ProductDetail({ locale, t, onCartChanged }) {
     return (
         <div className="container mx-auto max-w-6xl px-4 py-8">
             <button
-                onClick={() => navigate(`/${locale}/products`)}
+                onClick={() => navigate(`/${locale}/product-management`)}
                 className="mb-6 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50"
             >
                 {t('common.back')}
