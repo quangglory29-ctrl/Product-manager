@@ -155,7 +155,10 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
             )}
 
             {typingUser && (
-                <div className="px-4 py-2 text-xs text-gray-500">{typingUser} đang gõ...</div>
+                <div className="flex items-center px-4 py-2 text-xs text-gray-500 rounded-full bg-gray-100/50 backdrop-blur-sm shadow-sm max-w-fit">
+                    <span className="font-semibold text-gray-700">{typingUser}</span>
+                    <span className="ml-1">đang nhập...</span>
+                </div>
             )}
 
             <MessageComposer

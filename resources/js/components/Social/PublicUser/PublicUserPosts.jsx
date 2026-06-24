@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../../services/api';
 import { PostCard } from '../PostCard';
+import { Virtuoso } from 'react-virtuoso';
 
 export function PublicUserPosts({ locale, token, t }) {
     const [posts, setPosts] = useState([]);
@@ -19,8 +20,17 @@ export function PublicUserPosts({ locale, token, t }) {
                 const response = await apiRequest(`/api/${locale}/users/token/${token}/posts?page=${currentPage}`);
 
                 if (alive) {
-                    setPosts(response.data || []);
-                    setPagination(response.pagination || {});
+                    const newPosts = response.data || [];
+
+                    if (currentPage === 1) {
+                        setPosts(newPosts);
+                    } else {
+                        setPosts(prevPosts => [...prevPosts, ...newPosts]);
+                    }
+
+                    if (currentPage >= (response.pagination?.last_page || 1)) {
+                        setHasMore(false);
+                    }
                 }
             } catch (error) {
                 Swal.fire(t('common.error'), error.message || t('common.error'), 'error');
@@ -38,44 +48,45 @@ export function PublicUserPosts({ locale, token, t }) {
         };
     }, [locale, token, currentPage, t]);
 
+    const loadMore = () => {
+        if (!loading && hasMore) {
+            setCurrentPage((page) => page + 1);
+        }
+    };
+
     if (loading && posts.length === 0) {
         return <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-slate-500 shadow-sm">{t('common.loading')}</div>;
     }
 
+    if (posts.length === 0) {
+        return (
+            <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center text-slate-500 shadow-sm">
+                {'Chưa có bài đăng nào.'}
+            </div>
+        );
+    }
+
     return (
-        <div className="space-y-5">
-            {posts.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center text-slate-500 shadow-sm">
-                    {'Chưa có bài đăng nào.'}
-                </div>
-            ) : (
-                <div className="space-y-5">
-                    {posts.map((post) => (
-                        <PostCard key={post.id} post={post} locale={locale} />
-                    ))}
+        <Virtuoso
+            useWindowScroll
+            data={posts}
+            endReached={loadMore}
+            overscan={200}
+            itemContent={(index, post) => (
+                <div className="pb-5">
+                    <PostCard post={post} locale={locale} />
                 </div>
             )}
+            components={{
+                Footer: () => {
+                    if (loading) return <div className="py-4 text-center font-bold text-slate-500">Đang tải thêm...</div>;
+                    if (!hasMore) return <div className="py-4 text-center font-bold text-slate-500">Đã hiển thị hết bài viết.</div>;
+                    return null;
+                }
+            }}
+        >
 
-            {pagination?.last_page > 1 && (
-                <div className="flex justify-center gap-3">
-                    <button
-                        disabled={currentPage <= 1}
-                        onClick={() => setCurrentPage((page) => page - 1)}
-                        className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        Previous
-                    </button>
-
-                    <button
-                        disabled={currentPage >= pagination.last_page}
-                        onClick={() => setCurrentPage((page) => page + 1)}
-                        className="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        Next
-                    </button>
-                </div>
-            )}
-        </div>
+        </Virtuoso>
     );
 }
 
