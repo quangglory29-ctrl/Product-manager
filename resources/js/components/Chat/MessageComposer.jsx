@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 
-export default function MessageComposer({ locale, t, friend, onSent }) {
+export default function MessageComposer({ locale, t, friend, onSent, onTyping }) {
     const [body, setBody] = useState('');
     const [image, setImage] = useState(null);
     const [saving, setSaving] = useState(false);
@@ -48,7 +48,7 @@ export default function MessageComposer({ locale, t, friend, onSent }) {
                 <div className="mb-2 flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 text-sm">
                     <span className="truncate">{image.name}</span>
                     <button type="button" onClick={() => setImage(null)} className="font-bold text-red-600">
-                        {'Xoa'}
+                        {'Xóa'}
                     </button>
                 </div>
             )}
@@ -74,6 +74,7 @@ export default function MessageComposer({ locale, t, friend, onSent }) {
                         if (event.target.value.trim()) {
                             setImage(null);
                         }
+                        onTyping?.();
                     }}
                     placeholder="Aa"
                     className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
@@ -84,7 +85,7 @@ export default function MessageComposer({ locale, t, friend, onSent }) {
                     disabled={saving}
                     className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white disabled:opacity-60"
                 >
-                    {'Gui'}
+                    {'Gửi'}
                 </button>
             </div>
         </form>

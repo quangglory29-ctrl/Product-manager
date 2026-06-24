@@ -42,14 +42,14 @@ export function PublicUserFriends({ locale, token, t }) {
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-950">{'Danh sach ban be'}</h2>
-                    <p className="mt-1 text-sm text-slate-500">{friends.length} {'nguoi ban'}</p>
+                    <h2 className="text-2xl font-black text-slate-950">{'Danh sách bạn bè'}</h2>
+                    <p className="mt-1 text-sm text-slate-500">{friends.length} {'người bạn'}</p>
                 </div>
             </div>
 
             {friends.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">
-                    {'Chua co du lieu ban be.'}
+                    {'Chưa có dữ liệu bạn bè.'}
                 </div>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -101,7 +101,7 @@ export default function FriendsButton({ locale, t, currentUser }) {
                     onClick={() => setOpen((value) => !value)}
                     className="relative rounded-xl border border-gray-200 bg-white px-4 py-2 font-bold text-gray-700 hover:border-blue-400"
                 >
-                    {'Ban be'}
+                    {'Bạn bè'}
 
                     {unreadCount > 0 && (
                         <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-black leading-none text-white">

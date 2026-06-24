@@ -112,24 +112,24 @@ export function PublicUserPage({ locale, t }) {
         }
 
         if (status === 'friends') {
-            return <button onClick={unfriend} className={getFriendButtonClass('danger')}>{'Huy ket ban'}</button>;
+            return <button onClick={unfriend} className={getFriendButtonClass('danger')}>{'Hủy kết bạn'}</button>;
         }
 
         if (status === 'pending_sent') {
-            return <button onClick={cancelFriendRequest} className={getFriendButtonClass('warning')}>{'Huy loi moi'}</button>;
+            return <button onClick={cancelFriendRequest} className={getFriendButtonClass('warning')}>{'Hủy lời mời'}</button>;
         }
 
         if (status === 'pending_received') {
-            return <button onClick={acceptFriendRequest} className={getFriendButtonClass('success')}>{'Chap nhan'}</button>;
+            return <button onClick={acceptFriendRequest} className={getFriendButtonClass('success')}>{'Chấp nhận'}</button>;
         }
 
-        return <button onClick={sendFriendRequest} className={getFriendButtonClass('primary')}>{'Ket ban'}</button>;
+        return <button onClick={sendFriendRequest} className={getFriendButtonClass('primary')}>{'Kết bạn'}</button>;
     };
 
     const tabs = [
         { key: 'posts', label: 'Bai dang' },
         { key: 'profile', label: 'Profile' },
-        { key: 'friends', label: 'Danh sach ban be' },
+        { key: 'friends', label: 'Danh sách bạn bè' },
     ];
 
     if (loading) {

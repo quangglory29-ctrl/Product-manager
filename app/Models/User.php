@@ -19,7 +19,7 @@ use Override;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Message;
 
-#[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'is_admin', 'birthday', 'phone', 'avatar', 'hometown', 'role_id'])]
+#[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'is_admin', 'birthday', 'phone', 'avatar', 'hometown', 'role_id', 'public_token'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

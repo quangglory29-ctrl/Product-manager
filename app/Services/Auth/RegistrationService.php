@@ -22,6 +22,7 @@ class RegistrationService
                 'name' => $data['first_name'] . ' ' . $data['last_name'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
+                'public_token' => Str::uuid()->toString(),
             ]);
 
             $role = Role::query()->where('name', 'User')->first();

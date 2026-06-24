@@ -30,7 +30,7 @@ export default function MessageList({ messages, currentUser, friend, locale }) {
                         <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${isMine ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'}`}>
                             {message.body && <div>{message.body}</div>}
                             {message.image_url && (
-                                <img src={message.image_url} alt={'Hinh anh tin nhan'} className="mt-1 max-h-48 rounded-xl object-cover" />
+                                <img src={message.image_url} alt={'Hình ảnh tin nhắn'} className="mt-1 max-h-48 rounded-xl object-cover" />
                             )}
                         </div>
                     </div>

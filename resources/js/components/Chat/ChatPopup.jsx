@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -10,6 +10,10 @@ import { createEcho } from '../../services/echo';
 export default function ChatPopup({ locale, t, friend, conversation, currentUser, incomingMessage, onClose }) {
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    const [typingUser, setTypingUser] = useState(null);
+    const channelRef = useRef(null);
+    const typingTimeoutRef = useRef(null);
 
     const mergeMessages = (currentMessages, nextMessages) => {
         const map = new Map(currentMessages.map((message) => [message.id, message]));
@@ -60,6 +64,8 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
         const echo = createEcho();
         const channel = echo.private(`conversation.${conversation.id}`);
 
+        channelRef.current = channel;
+
         channel.listen('.message.sent', (event) => {
             setMessages((current) => {
                 if (current.some((message) => message.id === event.message.id)) {
@@ -68,6 +74,18 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
 
                 return [...current, event.message];
             });
+        });
+
+        channel.listenForWhisper('typing', (event) => {
+            setTypingUser(event.name);
+
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+            }
+
+            typingTimeoutRef.current = setTimeout(() => {
+                setTypingUser(null);
+            }, 2000);
         });
 
         return () => {
@@ -97,6 +115,14 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
             return [...current, message];
         });
     };
+
+    const handleTyping = () => {
+        if (channelRef.current) {
+            channelRef.current.whisper('typing', {
+                name: currentUser.name,
+            });
+        }
+    }
 
     return createPortal(
         <div className="fixed bottom-4 right-4 z-[9999] flex h-[420px] max-h-[70vh] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
@@ -128,11 +154,16 @@ export default function ChatPopup({ locale, t, friend, conversation, currentUser
                 <MessageList messages={messages} currentUser={currentUser} friend={friend} locale={locale} />
             )}
 
+            {typingUser && (
+                <div className="px-4 py-2 text-xs text-gray-500">{typingUser} đang gõ...</div>
+            )}
+
             <MessageComposer
                 locale={locale}
                 t={t}
                 friend={friend}
                 onSent={handleSent}
+                onTyping={handleTyping}
             />
         </div>,
         document.body

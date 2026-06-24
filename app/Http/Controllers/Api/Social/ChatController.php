@@ -14,9 +14,16 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Events\MessageSent;
+use App\Services\Social\FriendshipService;
+use App\Services\Social\ChatService;
 
 class ChatController extends Controller
 {
+    public function __construct(
+        private FriendshipService $friendshipService,
+        private ChatService $chatService,
+    ) {
+    }
     public function friends(Request $request): JsonResponse
     {
         return response()->json([
@@ -30,9 +37,9 @@ class ChatController extends Controller
             ->where('public_token', $friendToken)
             ->firstOrFail();
 
-        abort_unless($this->areFriends($request->user()->id, $friend->id), 403);
+        abort_unless($this->friendshipService->areFriends($request->user()->id, $friend->id), 403);
 
-        $conversation = $this->getOrCreateConversation($request->user()->id, $friend->id)
+        $conversation = $this->chatService->getOrCreateConversation($request->user(), $friend->id)
             ->load(['userOne', 'userTwo']);
 
         return response()->json([
@@ -42,7 +49,7 @@ class ChatController extends Controller
 
     public function messages(Request $request, string $locale, Conversation $conversation): JsonResponse
     {
-        $this->authorizeConversation($request, $conversation);
+        $this->friendshipService->authorizeConversation($request->user(), $conversation);
 
         $messages = $conversation->messages()
             ->with('sender')
@@ -54,8 +61,8 @@ class ChatController extends Controller
             ->where('sender_id', '!=', $request->user()->id)
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
-        
-            
+
+
         return response()->json([
             'data' => MessageResource::collection($messages->getCollection()->reverse()->values()),
             'pagination' => [
@@ -73,9 +80,9 @@ class ChatController extends Controller
             ->where('public_token', $friendToken)
             ->firstOrFail();
 
-        abort_unless($this->areFriends($request->user()->id, $friend->id), 403);
+        abort_unless($this->friendshipService->areFriends($request->user()->id, $friend->id), 403);
 
-        $conversation = $this->getOrCreateConversation($request->user()->id, $friend->id);
+        $conversation = $this->chatService->getOrCreateConversation($request->user(), $friend->id);
 
         $imagePath = null;
 
@@ -97,34 +104,6 @@ class ChatController extends Controller
             'data' => new MessageResource($message),
             'conversation' => new ConversationResource($conversation->load(['userOne', 'userTwo'])),
         ], 201);
-    }
-
-    private function getOrCreateConversation(int $userId, int $friendId): Conversation
-    {
-        $userOneId = min($userId, $friendId);
-        $userTwoId = max($userId, $friendId);
-
-        return Conversation::query()->firstOrCreate([
-            'user_one_id' => $userOneId,
-            'user_two_id' => $userTwoId,
-        ]);
-    }
-
-    private function authorizeConversation(Request $request, Conversation $conversation): void
-    {
-        abort_unless(
-            $conversation->user_one_id === $request->user()->id
-            || $conversation->user_two_id === $request->user()->id,
-            403
-        );
-    }
-
-    private function areFriends(int $userId, int $friendId): bool
-    {
-        return Friendship::query()
-            ->where('user_id', $userId)
-            ->where('friend_id', $friendId)
-            ->exists();
     }
 
     public function unread(Request $request, string $locale): JsonResponse

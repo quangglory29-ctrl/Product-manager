@@ -46,7 +46,7 @@ export function PublicUserPosts({ locale, token, t }) {
         <div className="space-y-5">
             {posts.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center text-slate-500 shadow-sm">
-                    {'Chua co bai dang nao.'}
+                    {'Chưa có bài đăng nào.'}
                 </div>
             ) : (
                 <div className="space-y-5">

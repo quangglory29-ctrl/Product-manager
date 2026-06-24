@@ -64,7 +64,7 @@ export default function UserBar({
                         {t('nav.profile')}
                     </button>
                     <button onClick={onGoFriendRequests} className={getNavButtonClass('friend-requests')}>
-                        {'Loi moi ket ban'}
+                        {'Lời mời kết bạn'}
                     </button>
                     {isSuperAdmin && (
                         <div className="flex items-center gap-6 border-l border-gray-100 pl-6">

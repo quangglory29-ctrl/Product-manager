@@ -11,9 +11,14 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Social\FriendshipService;
 
 class FriendController extends Controller
 {
+    public function __construct(
+        private FriendshipService $friendshipService
+    ) {
+    }
     public function incoming(Request $request, string $locaLe): JsonResponse
     {
         $incomingFriendRequests = FriendRequest::query()
@@ -40,25 +45,25 @@ class FriendController extends Controller
         $receiver = User::query()->where('public_token', $token)->firstOrFail();
         $sender = $request->user();
 
-        if ($receiver->id === $sender->id){
+        if ($receiver->id === $sender->id) {
             return response()->json(['message' => 'You cannot add yourself.'], 422);
         }
 
-        if ($this->areFriend($sender->id, $receiver->id)){
+        if ($this->friendshipService->areFriends($sender->id, $receiver->id)) {
             return response()->json(['message' => 'Already friends.'], 422);
         }
 
         $existingFriendRequest = FriendRequest::query()
-            ->where(function ($query) use ($sender, $receiver){
+            ->where(function ($query) use ($sender, $receiver) {
                 $query->where('sender_id', $sender->id)
-                ->where('receiver_id', $receiver->id);
+                    ->where('receiver_id', $receiver->id);
             })
-            ->orWhere(function ($query) use($sender, $receiver) {
+            ->orWhere(function ($query) use ($sender, $receiver) {
                 $query->where('sender_id', $receiver->id)
-                ->where('receiver_id', $sender->id);
+                    ->where('receiver_id', $sender->id);
             })->latest('id')->first();
 
-        if ($existingFriendRequest && $existingFriendRequest->status === FriendRequest::STATUS_PENDING){
+        if ($existingFriendRequest && $existingFriendRequest->status === FriendRequest::STATUS_PENDING) {
             return response()->json([
                 'message' => 'Friend request already pending.',
                 'data' => new FriendRequestResource($existingFriendRequest->load(['sender', 'receiver'])),
@@ -80,7 +85,7 @@ class FriendController extends Controller
     {
         abort_unless($friendRequest->sender_id === $request->user()->id, 403);
 
-        if ($friendRequest->status !== FriendRequest::STATUS_PENDING){
+        if ($friendRequest->status !== FriendRequest::STATUS_PENDING) {
             return response()->json([
                 'message' => 'Only pending requests can be canceled'
             ], 422);
@@ -98,13 +103,13 @@ class FriendController extends Controller
     {
         abort_unless($friendRequest->receiver_id === $request->user()->id, 403);
 
-        return DB::transaction(function () use($friendRequest){
+        return DB::transaction(function () use ($friendRequest) {
             $friendRequest = FriendRequest::query()
                 ->whereKey($friendRequest->id)
                 ->lockForUpdate()
                 ->firstOrFail();
-        
-        if ($friendRequest->status !== FriendRequest::STATUS_PENDING) {
+
+            if ($friendRequest->status !== FriendRequest::STATUS_PENDING) {
                 return response()->json([
                     'message' => 'This friend request is no longer pending.',
                 ], 422);
@@ -126,7 +131,7 @@ class FriendController extends Controller
             ]);
 
             return response()->json(['message' => 'Friend request accepted.']);
-        
+
         });
     }
 
@@ -164,11 +169,4 @@ class FriendController extends Controller
         return response()->json(['message' => 'Unfriended successfully.']);
     }
 
-    public function areFriend(int $userId, int $friendId): bool
-    {
-        return Friendship::query()
-            ->where('user_id', $userId)
-            ->where('friend_id', $friendId)
-            ->exists();
-    }
 }
