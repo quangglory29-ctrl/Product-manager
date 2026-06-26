@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import PostComposer from './PostComposer';
@@ -14,8 +14,6 @@ export default function HomePage({locale, t}){
     const [loadingMore, setLoadingMore] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [pagination, setPagination] = useState(null);
-    const observerRef = useRef(null);
-    const loadMoreRef = useRef(null);
 
     const loadPosts = useCallback(async (page = 1, replace = false) => {
         if (page === 1) {
@@ -25,7 +23,7 @@ export default function HomePage({locale, t}){
         }
 
         try {
-            const response = await apiRequest(`/api/${locale}/posts?page=${page}`);
+            const response = await apiRequest(`/api/${locale}/posts?page=${page}&per_page=${POSTS_PER_PAGE}`);
 
             const incomingPosts = response.data || [];
 
@@ -64,29 +62,6 @@ export default function HomePage({locale, t}){
         ? currentPage < pagination.last_page
         : false;
 
-    useEffect(() => {
-        if (!loadMoreRef.current || loading || loadingMore || !hasMorePosts) {
-            return;
-        }
-
-        observerRef.current?.disconnect();
-
-        observerRef.current = new IntersectionObserver((entries) => {
-            if (entries[0]?.isIntersecting) {
-                loadPosts(currentPage + 1);
-            }
-        }, {
-            root: null,
-            rootMargin: '300px',
-            threshold: 0,
-        });
-
-        observerRef.current.observe(loadMoreRef.current);
-
-        return () => {
-            observerRef.current?.disconnect();
-        };
-    }, [currentPage, hasMorePosts, loadPosts, loading, loadingMore]);
 
     const handleCreated = (post) => {
         setPosts((currentPosts) => [post, ...currentPosts].slice(0, MAX_POSTS_IN_DOM));
@@ -152,16 +127,8 @@ export default function HomePage({locale, t}){
                 />
             )}
 
-            <div ref={loadMoreRef} className="mt-8 flex justify-center py-6 text-sm font-semibold text-gray-400">
-                {loadingMore
-                    ? t('common.loading')
-                    : hasMorePosts
-                        ? 'Scroll to load more posts'
-                        : posts.length > 0
-                            ? 'No more posts'
-                            : null}
-            </div>
         </div>
     )
 }
+
 
