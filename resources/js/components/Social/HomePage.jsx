@@ -3,6 +3,7 @@ import Swal from 'sweetalert2';
 import { apiRequest } from '../../services/api';
 import PostComposer from './PostComposer';
 import {PostCard} from './PostCard';
+import { Virtuoso } from 'react-virtuoso';
 
 const POSTS_PER_PAGE = 10;
 const MAX_POSTS_IN_DOM = 30;
@@ -91,6 +92,12 @@ export default function HomePage({locale, t}){
         setPosts((currentPosts) => [post, ...currentPosts].slice(0, MAX_POSTS_IN_DOM));
     };
 
+    const loadMorePosts = () => {
+        if (!loading && !loadingMore && hasMorePosts){
+            loadPosts(currentPage + 1);
+        }
+    }
+
     return (
         <div className="mx-auto max-w-3xl px-4 py-8">
             <div className="mb-6 rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white shadow-xl shadow-blue-200/50">
@@ -111,11 +118,38 @@ export default function HomePage({locale, t}){
                     No posts yet.
                 </div>
             ) : (
-                <div className="space-y-5">
-                    {posts.map((post) => (
-                        <PostCard key={post.id} post={post} locale={locale}></PostCard>
-                    ))}
-                </div>
+                <Virtuoso
+                    useWindowScroll
+                    data={posts}
+                    endReached={loadMorePosts}
+                    overscan={200}
+                    itemContent={(index, post) => (
+                        <div className="pb-5">
+                            <PostCard post={post} locale={locale} />
+                        </div>
+                    )}
+                    components={{
+                        Footer: () => {
+                            if (loadingMore) {
+                                return (
+                                    <div className="py-4 text-center font-bold text-slate-500">
+                                        {t('common.loading')}
+                                    </div>
+                                );
+                            }
+
+                            if (!hasMorePosts) {
+                                return (
+                                    <div className="py-4 text-center font-bold text-slate-500">
+                                        No more posts
+                                    </div>
+                                );
+                            }
+
+                            return null;
+                        },
+                    }}
+                />
             )}
 
             <div ref={loadMoreRef} className="mt-8 flex justify-center py-6 text-sm font-semibold text-gray-400">

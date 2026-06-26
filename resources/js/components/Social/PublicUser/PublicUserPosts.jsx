@@ -9,6 +9,7 @@ export function PublicUserPosts({ locale, token, t }) {
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(true);
+    const [hasMore, setHasMore] = useState(true);
 
     useEffect(() => {
         let alive = true;
@@ -28,9 +29,9 @@ export function PublicUserPosts({ locale, token, t }) {
                         setPosts(prevPosts => [...prevPosts, ...newPosts]);
                     }
 
-                    if (currentPage >= (response.pagination?.last_page || 1)) {
-                        setHasMore(false);
-                    }
+                    setPagination(response.pagination || {});
+
+                    setHasMore(currentPage < (response.pagination?.last_page || 1));
                 }
             } catch (error) {
                 Swal.fire(t('common.error'), error.message || t('common.error'), 'error');

@@ -8,7 +8,6 @@ use Illuminate\Console\Command;
 use App\Models\User;
 use Illuminate\Support\Str;
 
-#[Signature('app:generate-public-tokens')]
 #[Description('Command description')]
 class GeneratePublicTokens extends Command
 {
