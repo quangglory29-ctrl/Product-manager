@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\PermissionMiddleware;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,10 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
 
         $middleware->alias([
-            'setLocale' => App\Http\Middleware\SetLocale::class,
-            'permission' => App\Http\Middleware\PermissionMiddleware::class,
-            'role' => App\Http\Middleware\RoleMiddleware::class,
-            'admin' => App\Http\Middleware\AdminMiddleware::class,
+            'setLocale' => SetLocale::class,
+            'permission' => PermissionMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'admin' => AdminMiddleware::class,
         ]);
 
     })
